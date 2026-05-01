@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b235mfv4ibbtb"
-path="res://.godot/imported/pawn_phong.png-75ee350d4362ab74ce30eba81a8715d4.ctex"
+uid="uid://bcj074gu38ib3"
+path="res://.godot/imported/seat_phong_vacancy.png-a61c68b405d1b60513ae8cb8b1b2e172.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Pawn/pawn_phong.png"
-dest_files=["res://.godot/imported/pawn_phong.png-75ee350d4362ab74ce30eba81a8715d4.ctex"]
+source_file="res://assets/seat/seat_phong_vacancy.png"
+dest_files=["res://.godot/imported/seat_phong_vacancy.png-a61c68b405d1b60513ae8cb8b1b2e172.ctex"]
 
 [params]
 
