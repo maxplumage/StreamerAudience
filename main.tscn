@@ -11,7 +11,7 @@ grow_vertical = 2
 alignment = 1
 script = ExtResource("1_ig7tw")
 
-[node name="PhongLighting" type="HBoxContainer" parent="." unique_id=295479139]
+[node name="Seats" type="HBoxContainer" parent="." unique_id=295479139]
 layout_mode = 2
 size_flags_vertical = 6
 
