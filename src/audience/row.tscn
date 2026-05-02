@@ -14,7 +14,9 @@ script = ExtResource("1_ly8lb")
 [node name="SeatsContainer" type="HBoxContainer" parent="." unique_id=50439346]
 layout_mode = 2
 size_flags_vertical = 3
+alignment = 1
 
 [node name="PawnsContainer" type="HBoxContainer" parent="." unique_id=160619134]
 layout_mode = 2
 size_flags_vertical = 3
+alignment = 1
