@@ -7,23 +7,39 @@
 [node name="Seat" type="Control" unique_id=472359094]
 custom_minimum_size = Vector2(31, 0)
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 0
+offset_left = -15.0
+offset_right = 16.0
 script = ExtResource("1_1402q")
 
 [node name="SeatSprite" type="TextureRect" parent="." unique_id=623739341]
 texture_filter = 1
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("2_odgto")
 
 [node name="SeatPhongSprite" type="TextureRect" parent="." unique_id=1291112973]
 texture_filter = 1
-layout_mode = 0
-offset_top = -40.0
-offset_right = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -32.0
+offset_right = 20.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("3_ibfmu")
