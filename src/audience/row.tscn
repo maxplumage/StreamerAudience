@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://8vmud1ksejsj"]
+
+[ext_resource type="Script" uid="uid://cyiw5mgrfhjcu" path="res://src/audience/row.gd" id="1_ly8lb"]
+
+[node name="Row" type="VBoxContainer" unique_id=539320061]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+script = ExtResource("1_ly8lb")
+
+[node name="SeatsContainer" type="HBoxContainer" parent="." unique_id=50439346]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PawnsContainer" type="HBoxContainer" parent="." unique_id=160619134]
+layout_mode = 2
+size_flags_vertical = 3
