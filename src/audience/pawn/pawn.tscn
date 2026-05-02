@@ -5,8 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://b235mfv4ibbtb" path="res://assets/pawn/pawn_phong.png" id="3_o47fv"]
 
 [node name="Pawn" type="Control" unique_id=1197312892]
+custom_minimum_size = Vector2(31, 0)
 layout_mode = 3
 anchors_preset = 0
+offset_left = -15.0
+offset_right = 16.0
 script = ExtResource("1_tr7uh")
 
 [node name="PawnSprite" type="TextureRect" parent="." unique_id=1152995693]
@@ -24,7 +27,7 @@ offset_bottom = 15.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_af1xj")
-stretch_mode = 3
+stretch_mode = 4
 
 [node name="PawnPhongSprite" type="TextureRect" parent="." unique_id=772162897]
 texture_filter = 1
@@ -35,12 +38,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -7.5
-offset_top = -71.0
+offset_top = -55.0
 offset_right = 7.5
-offset_bottom = -41.0
+offset_bottom = -25.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("3_o47fv")
-stretch_mode = 3
+stretch_mode = 4
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=150599074]
