@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://crnkaa17h5mkq"]
+
+[ext_resource type="Script" path="res://src/emitters/audio_emitter/sound_bank/sound_bank.gd" id="1_872wk"]
+[ext_resource type="AudioStream" path="res://src/emitters/audio_emitter/sound_bank/sound_bank_test_sound.wav" id="1_jbe6d"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_g04ng"]
+streams_count = 1
+stream_0/stream = ExtResource("1_jbe6d")
+
+[resource]
+script = ExtResource("1_872wk")
+_category_name = ""
+_add_category = false
+_category = {
+"test": SubResource("AudioStreamRandomizer_g04ng")
+}
