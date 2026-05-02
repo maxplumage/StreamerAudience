@@ -1,10 +1,13 @@
 extends Control
 class_name Pawn
 
+signal viewer_changed(viewer_dict)
+
 var viewer: Dictionary = {
 	id = -1,
 	name = ""
-}
+}:
+	set = set_viewer
 var customizations: Dictionary[String, Resource] = {}
 
 @onready var pawn_sprite: TextureRect = $PawnSprite
@@ -13,14 +16,11 @@ var customizations: Dictionary[String, Resource] = {}
 
 
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func set_viewer(new_dict: Dictionary) -> void:
+	viewer = new_dict
+	pawn_sprite.visible = not viewer.id == -1
+	pawn_phong_sprite.visible = not viewer.id == -1
+	viewer_changed.emit(viewer)
 
 
 func is_speaking() -> bool:
