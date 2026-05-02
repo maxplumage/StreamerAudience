@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://nlsg5hhvnvcs"]
+
+[ext_resource type="Script" uid="uid://csxfijqpbycei" path="res://src/godot_box/connection.gd" id="1_75l2u"]
+[ext_resource type="Script" uid="uid://udxltjn28vst" path="res://src/godot_box/web_socket_client.gd" id="2_tjubj"]
+
+[node name="Connection" type="Node" unique_id=898433468]
+script = ExtResource("1_75l2u")
+
+[node name="WebSocketClient" type="Node" parent="." unique_id=1539533357]
+script = ExtResource("2_tjubj")
+
+[connection signal="connected_to_server" from="WebSocketClient" to="." method="_on_websocket_client_connected"]
+[connection signal="connection_closed" from="WebSocketClient" to="." method="_on_websocket_client_close"]
+[connection signal="message_received" from="WebSocketClient" to="." method="_on_message_recieved"]
