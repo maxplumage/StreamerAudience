@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://p3f8b86svphb"]
 
-[ext_resource type="Script" uid="uid://1inhos0vd0rm" path="res://src/audience/audience.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://1inhos0vd0rm" path="res://src/main.gd" id="1_ig7tw"]
 
-[node name="Audience" type="VBoxContainer" unique_id=818727639]
+[node name="Main" type="VBoxContainer" unique_id=818727639]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -10,11 +10,14 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 script = ExtResource("1_ig7tw")
+seats = 45
 
-[node name="Seats" type="HBoxContainer" parent="." unique_id=295479139]
+[node name="SeatsContainer" type="HBoxContainer" parent="." unique_id=295479139]
 layout_mode = 2
 size_flags_vertical = 6
+alignment = 1
 
-[node name="Pawns" type="HBoxContainer" parent="." unique_id=121266987]
+[node name="PawnsContainer" type="HBoxContainer" parent="." unique_id=121266987]
 layout_mode = 2
 size_flags_vertical = 6
+alignment = 1
