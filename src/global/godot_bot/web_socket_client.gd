@@ -1,4 +1,5 @@
 extends Node
+class_name WebSocketClient
 
 var socket: WebSocketPeer = WebSocketPeer.new()
 var last_state: int = WebSocketPeer.STATE_CLOSED
