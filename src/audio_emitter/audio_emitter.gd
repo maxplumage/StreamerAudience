@@ -360,6 +360,10 @@ func is_node_tracked(node: NodePath) -> bool:
 	return not _tracked_signals.get(node) == null
 
 
+func is_playing() -> bool:
+	return not get_child_count() == 0
+
+
 func play_sound(type: PlayerType, category_name: String, pitch_range: float = 0.0, global_pos: Variant = null) -> void:
 	var audio_stream: AudioStreamRandomizer = _get_audio_stream_randomizer(category_name)
 	
