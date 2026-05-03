@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://nlsg5hhvnvcs"]
+[gd_scene format=3 uid="uid://b4a7s1p66m6b2"]
 
-[ext_resource type="Script" uid="uid://csxfijqpbycei" path="res://src/global/godot_bot/connection.gd" id="1_75l2u"]
+[ext_resource type="Script" uid="uid://csxfijqpbycei" path="res://src/global/godot_bot/streamer_bot.gd" id="1_75l2u"]
 [ext_resource type="Script" uid="uid://udxltjn28vst" path="res://src/global/godot_bot/web_socket_client.gd" id="2_tjubj"]
 
 [node name="Connection" type="Node" unique_id=898433468]
