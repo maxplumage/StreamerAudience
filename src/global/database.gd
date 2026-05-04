@@ -23,42 +23,64 @@ func _enter_tree() -> void:
 	add_child(_timer)
 
 
-func _ready() -> void:
-	if not FileAccess.file_exists(_local_dir.path_join("database.ini")):
-		FileAccess.open(_local_dir.path_join("database.ini"), FileAccess.WRITE)
-
 
 func _save() -> void:
 	var database: ConfigFile = ConfigFile.new()
 	var db_backups: PackedStringArray = []
 	
 	if not database.load(_local_dir.path_join("database.ini")) == OK:
-		printerr("ViewerDatabase: Could not open path to local dir, aborting save...")
-		return
-	
-	for i in range(1, backups_max + 1):
-		var file_name: String = str("database_backup_", i, ".ini")
+		FileAccess.open(_local_dir.path_join("database.ini"), FileAccess.WRITE)
+	else:
+		for i in range(1, backups_max + 1):
+			var file_name: String = str("database_backup_", i, ".ini")
+			
+			if not FileAccess.file_exists(_local_dir.path_join(file_name)):
+				break
+			
+			db_backups.append(_local_dir.path_join(file_name))
 		
-		if not FileAccess.file_exists(_local_dir.path_join(file_name)):
-			break
+		if not db_backups.size() == backups_max:
+			db_backups.append(_local_dir.path_join(str("database_backup_", db_backups.size() + 1, ".ini")))
 		
-		db_backups.append(_local_dir.path_join(file_name))
-	
-	if not db_backups.size() == backups_max:
-		db_backups.append(_local_dir.path_join(str("database_backup_", db_backups.size() + 1, ".ini")))
-	
-	if not db_backups.is_empty():
-		for i in range(db_backups.size(), 0, -1):
-			var next_backup: String = db_backups.get(i - 1)
-			DirAccess.rename_absolute(next_backup, db_backups.get(i))
-	
-	DirAccess.rename_absolute(_local_dir.path_join("database.ini"), _local_dir.path_join("database_backup_1.ini"))
+		if not db_backups.is_empty():
+			for i in range(db_backups.size(), 0, -1):
+				var next_backup: String = db_backups.get(i - 1)
+				DirAccess.rename_absolute(next_backup, db_backups.get(i))
+		
+		DirAccess.rename_absolute(_local_dir.path_join("database.ini"), _local_dir.path_join("database_backup_1.ini"))
 	
 	for id in _viewers:
 		for value in _viewers[id]:
 			database.set_value(str(id), value, _viewers[id][value])
 	
 	database.save(_local_dir.path_join("database.ini"))
+	print("ViewerDatabase: database saved successfully.")
+
+
+func _load() -> void:
+	var database: ConfigFile = ConfigFile.new()
+	
+	if not database.load(_local_dir.path_join("database.ini")) == OK:
+		var backup_loaded_successfully: bool = false
+		print("ViewerDatabase: main file failed to load, attempting to load backups...")
+		
+		for i in range(1, backups_max + 1):
+			if database.load(_local_dir.path_join(str("database_backup_", i, ".ini"))) == OK:
+				backup_loaded_successfully = true
+				print(str("Viewerdatabase: database backup ", i, " loaded."))
+				break
+		
+		if not backup_loaded_successfully:
+			printerr("ViewerDatabase: backups failed to load, aborting load...")
+			return
+	
+	for viewer in database.get_sections():
+		_viewers[viewer] = {}
+		
+		for stat in database.get_section_keys(viewer):
+			_viewers[viewer][stat] = database.get_value(viewer, stat)
+	
+	print("ViewerDatabase: database loaded successfully.")
 
 
 
