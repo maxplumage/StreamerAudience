@@ -265,18 +265,6 @@ func _sigdict_get_formatted_string(node_path: NodePath, signal_name: String) -> 
 	return str("sigdict-", node_path_str.replace("/", "\\"), ":", signal_name)
 
 
-func _get_audio_stream_randomizer(category_name: String) -> AudioStreamRandomizer:
-	if not sound_bank:
-		return null
-	
-	var category_to_play: AudioStreamRandomizer = sound_bank.get_category(category_name)
-	
-	if not category_to_play:
-		printerr("AudioEmitter: Sound bank category not found: %s" % category_name)
-	
-	return category_to_play
-
-
 
 func add_signal(from_node: NodePath, signal_name: String, category_to_play: String) -> void:
 	if is_signal_tracked(from_node, signal_name):
@@ -365,9 +353,9 @@ func is_playing() -> bool:
 
 
 func play_sound(type: PlayerType, category_name: String, pitch_range: float = 0.0, global_pos: Variant = null) -> void:
-	var audio_stream: AudioStreamRandomizer = _get_audio_stream_randomizer(category_name)
+	var category: SoundBankCategory = sound_bank.get_category(category_name)
 	
-	if not audio_stream:
+	if not category:
 		return
 	
 	var player: Node = null
@@ -387,7 +375,7 @@ func play_sound(type: PlayerType, category_name: String, pitch_range: float = 0.
 				player.global_position = global_pos
 	
 	player.finished.connect(_on_AudioPlayer_finished.bind(player), CONNECT_DEFERRED)
-	player.stream = audio_stream
+	player.stream = category.get_rand_stream()
 	player.bus = audio_bus
 	player.pitch_scale = randf_range(1.0 - pitch_range, 1.0 + pitch_range)
 	

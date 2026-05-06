@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://crnkaa17h5mkq"]
+[gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://ci6x4npqmnjyl"]
 
 [ext_resource type="Script" uid="uid://bwflbdvlrqoq0" path="res://src/audio_emitter/sound_bank/sound_bank.gd" id="1_872wk"]
-[ext_resource type="AudioStream" uid="uid://dn57yh6atdigx" path="res://src/audio_emitter/sound_bank/sound_bank_test_sound.wav" id="1_jbe6d"]
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_g04ng"]
-streams_count = 1
-stream_0/stream = ExtResource("1_jbe6d")
+[ext_resource type="Script" uid="uid://d3xyrkmu0tlvb" path="res://src/audio_emitter/sound_bank/sound_bank_category/sound_bank_category.gd" id="1_l4qb2"]
 
 [resource]
 script = ExtResource("1_872wk")
-_category = {
-"test": SubResource("AudioStreamRandomizer_g04ng")
-}
+_categories = Dictionary[String, ExtResource("1_l4qb2")]({
+"test": Object(RefCounted,"script":ExtResource("1_l4qb2"),"sounds":Array[AudioStream]([]),"_last_stream":null)
+
+})
+_category_add-new_category_name = "test"
+_category_remove-category_to_remove = "test"
+sbc_test-add_type = 1
+sbc_test-add_dir = ""
+sbc_test-sounds = Array[AudioStream]([])
+metadata/_custom_type_script = "uid://bwflbdvlrqoq0"
