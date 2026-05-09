@@ -1,49 +1,83 @@
 [gd_scene format=3 uid="uid://dayr26458xdfk"]
 
 [ext_resource type="Script" uid="uid://hb6yjbhwcg58" path="res://src/audience/pawn/pawn.gd" id="1_tr7uh"]
-[ext_resource type="Texture2D" uid="uid://xgavd3ofyegm" path="res://assets/pawn/pawn.png" id="2_af1xj"]
-[ext_resource type="Texture2D" uid="uid://b235mfv4ibbtb" path="res://assets/pawn/pawn_phong.png" id="3_o47fv"]
+[ext_resource type="Texture2D" uid="uid://di06h5d2kvq2a" path="res://assets/pawn/pawn_head.png" id="2_18umi"]
+[ext_resource type="Script" uid="uid://xhtcxx4oecie" path="res://src/audience/pawn/pawn_part.gd" id="2_raayl"]
+[ext_resource type="Texture2D" uid="uid://i55pr2npfchb" path="res://assets/pawn/pawn_head_phong.png" id="3_raayl"]
+[ext_resource type="Script" uid="uid://qeqo0epyhch8" path="res://src/audio_emitter/audio_emitter.gd" id="4_m4ler"]
+[ext_resource type="Texture2D" uid="uid://dm3q88y0my2pi" path="res://assets/pawn/pawn_body.png" id="4_obidy"]
+[ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/audio_emitter/sound_bank/sound_bank_default.tres" id="5_2rj15"]
+[ext_resource type="Texture2D" uid="uid://omb7ijro6c5a" path="res://assets/pawn/pawn_body_phong.png" id="5_fgjt4"]
 
-[node name="Pawn" type="Control" unique_id=1197312892]
-custom_minimum_size = Vector2(31, 0)
-layout_mode = 3
-anchors_preset = 0
-offset_left = -15.0
-offset_right = 16.0
+[node name="Pawn" type="VBoxContainer" unique_id=607940631]
+visible = false
+offset_right = 19.0
+offset_bottom = 68.0
 script = ExtResource("1_tr7uh")
 
-[node name="PawnSprite" type="TextureRect" parent="." unique_id=1152995693]
+[node name="PawnHead" type="Control" parent="." unique_id=1107043985]
+custom_minimum_size = Vector2(17, 32)
+layout_mode = 2
+script = ExtResource("2_raayl")
+
+[node name="Base" type="TextureRect" parent="PawnHead" unique_id=1576541597]
 texture_filter = 1
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -7.5
-offset_top = -15.0
-offset_right = 7.5
-offset_bottom = 15.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_af1xj")
-stretch_mode = 4
+anchors_preset = -1
+anchor_top = 1.187
+anchor_bottom = 1.5940001
+offset_top = 0.01599884
+offset_right = 19.0
+offset_bottom = -0.008003235
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("2_18umi")
+stretch_mode = 3
 
-[node name="PawnPhongSprite" type="TextureRect" parent="." unique_id=772162897]
+[node name="Phong" type="TextureRect" parent="PawnHead" unique_id=38622258]
 texture_filter = 1
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -7.5
-offset_top = -47.0
-offset_right = 7.5
-offset_bottom = -17.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_o47fv")
-stretch_mode = 4
+anchors_preset = -1
+anchor_bottom = 0.37500003
+offset_right = 19.0
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("3_raayl")
+stretch_mode = 3
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=150599074]
+[node name="PawnBody" type="Control" parent="." unique_id=69572452]
+custom_minimum_size = Vector2(17, 32)
+layout_mode = 2
+script = ExtResource("2_raayl")
+
+[node name="Base" type="TextureRect" parent="PawnBody" unique_id=1465150312]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.437
+anchor_bottom = 1.0
+offset_top = 0.015999794
+offset_right = 19.0
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("4_obidy")
+stretch_mode = 3
+
+[node name="Phong" type="TextureRect" parent="PawnBody" unique_id=2021585008]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = -0.75000006
+anchor_bottom = -0.187
+offset_right = 19.0
+offset_bottom = -0.015999794
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("5_fgjt4")
+stretch_mode = 3
+
+[node name="AudioEmitter" type="Node" parent="." unique_id=1553943640]
+script = ExtResource("4_m4ler")
+sound_bank = ExtResource("5_2rj15")
+audio_bus = "PawnUnused"
+players_interruptible = true
+tracksig-tool_mode = 0
+tracksig-node = NodePath("")
+tracksig-signal = ""
+metadata/_custom_type_script = "uid://qeqo0epyhch8"
