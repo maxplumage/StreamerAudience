@@ -14,10 +14,9 @@ var _pawns_seated: int = 0
 
 
 func _ready() -> void:
-	for i in seats:
-		seats_container.add_child(SEAT.instantiate())
-		
-		if Engine.is_editor_hint():
+	if Engine.is_editor_hint():
+		for i in seats:
+			seats_container.add_child(SEAT.instantiate())
 			pawns_container.add_child(PAWN.instantiate())
 
 
@@ -27,15 +26,17 @@ func set_seats(amount : int) -> void:
 	
 	if amount > seats:
 		for i in amount - seats:
-			seats_container.add_child(SEAT.instantiate())
+			var new_pawn: Pawn = PAWN.instantiate()
 			
-			if Engine.is_editor_hint():
-				pawns_container.add_child(PAWN.instantiate())
+			if not Engine.is_editor_hint():
+				new_pawn.row = get_index()
+				new_pawn.seat = i
+			
+			seats_container.add_child(SEAT.instantiate())
+			pawns_container.add_child(new_pawn)
 	elif amount < seats:
 		for i in seats - amount:
 			seats_container.get_child(i).queue_free()
-			
-			if Engine.is_editor_hint():
-				pawns_container.get_child(i).queue_free()
+			pawns_container.get_child(i).queue_free()
 	
 	seats = amount
