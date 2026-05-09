@@ -1,7 +1,7 @@
 @tool
 extends VBoxContainer
 
-const ROW: PackedScene = preload("res://src/audience/row.tscn")
+const ROW: PackedScene = preload("res://src/audience/row/row.tscn")
 
 @export_range(1, 999) var rows: int = 1:
 	set = set_rows
