@@ -29,10 +29,13 @@ extends Node
 ##[br][br]
 ## Once an AudioStreamPlayer is done playing, it will be freed.
 
+signal sound_played
+
 enum ToolMode {ADD, REMOVE}
 enum PlayerType {NORMAL, TWO_DIMEN, THREE_DIMEN}
 
 @export var sound_bank: SoundBank = load("res://src/audio_emitter/sound_bank/sound_bank_default.tres")
+@export_group("Global Settings")
 @export var audio_bus: String = "Master"
 @export var players_follow_parent_node: bool = false:
 	set(value):
@@ -57,8 +60,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	for i in get_children():
-		if i is AudioStreamPlayer2D and get_parent() is Node2D:
-			i.global_position = get_parent().global_position
+		if i is AudioStreamPlayer2D:
+			if get_parent() is Node2D or get_parent() is Control:
+				i.global_position = get_parent().global_position
 		elif i is AudioStreamPlayer3D and get_parent() is Node3D:
 			i.global_position = get_parent().global_position
 
@@ -309,15 +313,6 @@ func get_signal_dict(from_node: NodePath, signal_name: String) -> Dictionary:
 	return {}
 
 
-func get_category_of_signal(from_node: NodePath, signal_name: String) -> String:
-	var signal_dict: Dictionary = get_signal_dict(from_node, signal_name)
-	
-	if signal_dict.is_empty():
-		return ""
-	
-	return signal_dict.category_name
-
-
 func remove_signal(from_node: NodePath, signal_name: String) -> void:
 	if not is_signal_tracked(from_node, signal_name):
 		return
@@ -330,6 +325,20 @@ func remove_signal(from_node: NodePath, signal_name: String) -> void:
 			return
 	
 	printerr("AudioEmitter: could not find signal %s in node %s in list of tracked signals." % [signal_name, from_node])
+
+
+
+func get_category_of_signal(from_node: NodePath, signal_name: String) -> String:
+	var signal_dict: Dictionary = get_signal_dict(from_node, signal_name)
+	
+	if signal_dict.is_empty():
+		return ""
+	
+	return signal_dict.category_name
+
+
+func get_last_audio_player() -> Node:
+	return get_child(-1)
 
 
 func is_signal_tracked(from_node: NodePath, signal_name: String) -> bool:
@@ -386,6 +395,7 @@ func play_sound(type: PlayerType, category_name: String, pitch_range: float = 0.
 	
 	add_child(player)
 	player.play()
+	sound_played.emit()
 
 
 
@@ -400,7 +410,7 @@ func _on_tracked_signal_emitted(node_path: NodePath, signal_name: String) -> voi
 	if not node:
 		return
 	
-	if node is Node2D:
+	if node is Node2D or node is Control:
 		play_sound(PlayerType.TWO_DIMEN, category, 0.0, node.position)
 	elif node is Node3D:
 		play_sound(PlayerType.THREE_DIMEN, category, 0.0, node.position)
