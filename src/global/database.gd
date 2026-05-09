@@ -5,6 +5,7 @@ const VIEWER_DICT_DEFAULT: Dictionary = {
 	chat_frequency = 0.0,
 	alignment = 50.0,
 	sanity = 100,
+	volume_mod = 1.0,
 	pawn_color = Color()
 }
 var backups_max: int = 4
