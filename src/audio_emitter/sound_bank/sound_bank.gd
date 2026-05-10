@@ -39,6 +39,16 @@ func remove_category(category_name: String) -> void:
 	notify_property_list_changed()
 
 
+func add_sound_to_category(category_name: String, sound: AudioStream) -> void:
+	var category: SoundBankCategory = get_category(category_name)
+	
+	if not category:
+		return
+	
+	category.sounds.append(sound)
+	notify_property_list_changed()
+
+
 
 func get_category(category_name: String) -> SoundBankCategory:
 	return _categories.get(category_name)
