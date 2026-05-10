@@ -2,11 +2,15 @@ extends Node
 
 const VIEWER_DICT_DEFAULT: Dictionary = {
 	user_name = "",
+	pawn_color = Color(),
+	soundboard = {
+		is_default = true,
+		name = ""
+	},
 	chat_frequency = 0.0,
 	alignment = 50.0,
 	sanity = 100,
 	volume_mod = 1.0,
-	pawn_color = Color()
 }
 var backups_max: int = 4
 var backup_frequency: Dictionary = {
@@ -15,7 +19,7 @@ var backup_frequency: Dictionary = {
 }: set = _set_backup_frequency
 
 var _local_dir: String = "res://database"
-var _viewers: Dictionary = {}
+var _viewers: Dictionary[int, Dictionary] = {}
 var _timer: Timer = Timer.new()
 
 
@@ -76,10 +80,10 @@ func _load() -> void:
 			return
 	
 	for viewer in database.get_sections():
-		_viewers[viewer] = {}
+		_viewers[int(viewer)] = {}
 		
 		for stat in database.get_section_keys(viewer):
-			_viewers[viewer][stat] = database.get_value(viewer, stat)
+			_viewers[int(viewer)][stat] = database.get_value(viewer, stat)
 	
 	print("ViewerDatabase: database loaded successfully.")
 
@@ -88,3 +92,12 @@ func _load() -> void:
 func _set_backup_frequency(new_dict: Dictionary) -> void:
 	backup_frequency = new_dict
 	_timer.wait_time = (3600 * backup_frequency.hours) + (60 * backup_frequency.minutes)
+
+
+
+func get_viewer_data_by_id(id: int) -> Dictionary:
+	if not _viewers.has(id):
+		print("ViewerDatabase: viewer data with id %s not found, returning empty..." % [id])
+		return {}
+	
+	return _viewers.get(id)
