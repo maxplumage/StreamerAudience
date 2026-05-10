@@ -16,9 +16,11 @@ var row: int = -1:
 		row = value
 		_update_audio_bus()
 var customizations: Dictionary[String, Resource] = {}
+
 var _audio_bus_idx: int = -1
 var _is_sleeping: bool = false
 var _is_audio_bus_update_queued: bool = false
+var _is_getting_sounds_from_soundboard: bool = false
 var _breathing_cycle: float = 0.0
 
 @onready var audio_emitter: AudioEmitter = $AudioEmitter
@@ -28,10 +30,7 @@ var _breathing_cycle: float = 0.0
 
 
 func _ready() -> void:
-	id = get_index()
 	_initialize_audio_bus()
-	await get_tree().create_timer(randf_range(0.25, 3)).timeout
-	audio_emitter.play_sound(AudioEmitter.PlayerType.TWO_DIMEN, "test", 0.0, global_position)
 
 
 func _process(delta: float) -> void:
@@ -42,6 +41,7 @@ func _process(delta: float) -> void:
 			Vector2(1 - (_get_linear_speaking_vol() * 0.5), 
 					1 + (_get_linear_speaking_vol() * 0.5))
 		)
+		pawn_head.position = Vector2()
 		pawn_body.set_part_scale(
 			Vector2(1 - (_get_linear_speaking_vol() * 0.25), 
 					1 + (_get_linear_speaking_vol() * 0.5))
@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 		)
 		
 		_breathing_cycle += delta
-		#audio_emitter.play_sound(AudioEmitter.PlayerType.TWO_DIMEN, "test", 0.0, global_position)
+
 
 
 func _initialize_audio_bus() -> void:
@@ -72,6 +72,7 @@ func _initialize_audio_bus() -> void:
 	
 	for i in AudioServer.get_bus_effect_count(template_idx):
 		AudioServer.add_bus_effect(_audio_bus_idx, AudioServer.get_bus_effect(template_idx, i))
+		AudioServer.set_bus_volume_db(_audio_bus_idx, AudioServer.get_bus_volume_db(template_idx))
 	
 	_update_audio_bus()
 
@@ -98,6 +99,31 @@ func _update_audio_bus() -> void:
 	_is_audio_bus_update_queued = false
 
 
+func _load_soundboard(soundboard_dict: Dictionary) -> void:
+	var soundboard_sounds: Dictionary[String, Array] = {}
+	_is_getting_sounds_from_soundboard = true
+	
+	if soundboard_dict.is_default:
+		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(SoundboardLoader.fallback_name)
+		soundboard_sounds.chat_sounds = SoundboardLoader.get_default_chat_sounds(soundboard_dict.name)
+	else:
+		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(soundboard_dict.name)
+	
+	if soundboard_sounds.is_empty():
+		return
+	
+	var sound_bank: SoundBank = audio_emitter.sound_bank
+	
+	for category in soundboard_sounds:
+		if not sound_bank.get_category(category):
+			sound_bank.add_category(category)
+		
+		for sound in soundboard_sounds[category]:
+			sound_bank.add_sound_to_category(category, sound)
+	
+	_is_getting_sounds_from_soundboard = false
+
+
 func _get_linear_speaking_vol() -> float:
 	var vol_left: float = AudioServer.get_bus_peak_volume_left_db(_audio_bus_idx, 0)
 	var vol_right: float = AudioServer.get_bus_peak_volume_right_db(_audio_bus_idx, 0)
@@ -107,6 +133,12 @@ func _get_linear_speaking_vol() -> float:
 	
 	return db_to_linear(vol_right)
 
+
+func speak(from_category: String) -> void:
+	while _is_audio_bus_update_queued or _is_getting_sounds_from_soundboard:
+		await get_tree().process_frame
+	
+	audio_emitter.play_sound(AudioEmitter.PlayerType.TWO_DIMEN, from_category, 0.0, global_position)
 
 
 func set_volume(new_vol: float) -> void:
@@ -121,7 +153,10 @@ func set_id(new_id: int) -> void:
 	set_process(not id == -1)
 	
 	if not id == current_id:
+		var viewer_data: Dictionary = ViewerDatabase.get_viewer_data_by_id(id)
+		
 		_update_audio_bus()
+		_load_soundboard(viewer_data.soundboard)
 		viewer_changed.emit(id)
 
 
