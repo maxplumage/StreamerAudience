@@ -13,12 +13,16 @@ var _initialized: Dictionary[String, bool] = {}
 # First time threading, baby. Holy shit everything loads so fast now. 
 var _threads: Array[Thread] = []
 var _mutex: Mutex = Mutex.new()
-var _load_progress: Dictionary[String, Dictionary] = {}
+var _semaphore: Semaphore = Semaphore.new()
+var _load_queue: Dictionary[String, Array] = {}
 
 
 func _enter_tree() -> void:
-	for i in 12:
-		_threads.append(Thread.new())
+	for i in 4:
+		var new_thread: Thread = Thread.new()
+		
+		_threads.append(new_thread)
+		new_thread.start(_thread_load_sounds)
 
 
 func _ready() -> void:
@@ -71,9 +75,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_semaphore.post()
+	
 	for i in _threads:
-		if i.is_alive():
-			i.wait_to_finish()
+		i.wait_to_finish()
 
 
 
@@ -93,71 +98,68 @@ func _initialize_sounds(from: String) -> void:
 		return
 	
 	var soundboard_categories: PackedStringArray = _soundboards[from].keys()
-	_load_progress[from] = {}
-	
-	for category in soundboard_categories:
-		if category == "_initialized":
+	_mutex.lock()
+	_load_queue[from] = soundboard_categories
+	_mutex.unlock()
+	_semaphore.post()
+
+
+
+func _thread_load_sounds() -> void:
+	while true:
+		if is_queued_for_deletion():
+			break
+		
+		var load_dict: Dictionary = _thread_get_next_in_queue()
+		
+		if load_dict.is_empty():
+			_semaphore.wait()
 			continue
 		
-		_load_progress[from][category] = false
+		var category_sounds: PackedStringArray = DirAccess.get_files_at(soundboard_dir.path_join(load_dict.soundboard).path_join(load_dict.category))
 		
-		while not _get_next_available_thread():
-			await get_tree().process_frame
+		if category_sounds.is_empty():
+			print("SoundboardLoader: load_dict.category %s in %s returned empty." % [load_dict.category, load_dict.soundboard])
+			continue
 		
-		_get_next_available_thread().start(_thread_load_sounds.bind(from, category))
-	
+		for sound in category_sounds:
+			var loaded_sound: AudioStream = null
+			var full_path: String = soundboard_dir.path_join(load_dict.soundboard).path_join(load_dict.category).path_join(sound)
+			
+			match sound.get_extension():
+				"ogg":
+					loaded_sound = AudioStreamOggVorbis.load_from_file(full_path)
+				"mp3":
+					loaded_sound = AudioStreamMP3.load_from_file(full_path)
+				"wav":
+					loaded_sound = AudioStreamWAV.load_from_file(full_path)
+				_:
+					print("SoundboardLoader: skipping over unsupported file %s." % [sound])
+					continue
+			
+			_mutex.lock()
+			_soundboards[load_dict.soundboard][load_dict.category].append(loaded_sound)
+			_mutex.unlock()
+		
+		if not _load_queue.is_empty():
+			if _load_queue[load_dict.soundboard].is_empty():
+				_mutex.lock()
+				_load_queue.erase(load_dict.soundboard)
+				_initialized[load_dict.soundboard] = true
+				_mutex.unlock()
+				print("SoundboardLoader: soundboard %s successfully initialized!" % [load_dict.soundboard])
+				call_deferred("emit_signal", "_initialization_finished", load_dict.soundboard)
 
 
-
-func _thread_load_sounds(from: String, category: String) -> void:
-	var category_sounds: PackedStringArray = DirAccess.get_files_at(soundboard_dir.path_join(from).path_join(category))
-	
-	if category_sounds.is_empty():
-		print("SoundboardLoader: category %s in %s returned empty." % [category, from])
-		_mutex.lock()
-		_load_progress[from][category] = true
-		_mutex.unlock()
-		return
-	
-	for sound in category_sounds:
-		var loaded_sound: AudioStream = null
-		var full_path: String = soundboard_dir.path_join(from).path_join(category).path_join(sound)
-		
-		match sound.get_extension():
-			"ogg":
-				loaded_sound = AudioStreamOggVorbis.load_from_file(full_path)
-			"mp3":
-				loaded_sound = AudioStreamMP3.load_from_file(full_path)
-			"wav":
-				loaded_sound = AudioStreamWAV.load_from_file(full_path)
-			_:
-				print("SoundboardLoader: skipping over unsupported file %s." % [sound])
-				continue
-		
-		_mutex.lock()
-		_soundboards[from][category].append(loaded_sound)
-		_mutex.unlock()
+func _thread_get_next_in_queue() -> Dictionary:
+	if _load_queue.is_empty():
+		return {}
 	
 	_mutex.lock()
-	_load_progress[from][category] = true
-	print(_load_progress)
-	_mutex.unlock()
-	
-	if not false in _load_progress[from].values():
-		_mutex.lock()
-		_load_progress.erase(from)
-		_initialized[from] = true
-		print("SoundboardLoader: soundboard %s successfully initialized!" % [from])
-		_mutex.unlock()
-		call_deferred("emit_signal", "_initialization_finished", from)
-
-
-func _get_next_available_thread() -> Thread:
-	for i in _threads:
-		if not i.is_started():
-			return i
-	
-	return null
+	var soundboard_to_load: String = _load_queue.keys().front()
+	var category_to_load: String = _load_queue[soundboard_to_load].pop_back()
+	_mutex.lock()
+	return {soundboard = soundboard_to_load, category = category_to_load}
 
 
 
@@ -184,7 +186,7 @@ func get_soundboard_sounds(from: String) -> Dictionary[String, Array]:
 		return {}
 	
 	if _initialized[from] == false:
-		if not _load_progress.has(from):
+		if not _load_queue.has(from):
 			print("SoundboardLoader: soundboard %s accessed for the first time, initializing..." % from)
 			_initialize_sounds(from)
 		
