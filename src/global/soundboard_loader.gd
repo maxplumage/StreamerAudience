@@ -41,7 +41,7 @@ func _ready() -> void:
 	dir.include_navigational = false
 	dir.list_dir_begin()
 	
-	var template_categories: PackedStringArray = dir.get_directories_at(soundboard_dir.path_join(template_name))
+	var template_categories: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(template_name))
 	var soundboard_categories: Dictionary[String, Array] = {}
 	var file: String = dir.get_next()
 	
@@ -76,7 +76,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	_semaphore.post()
+	for i in _threads:
+		_semaphore.post()
 	
 	for i in _threads:
 		i.wait_to_finish()
