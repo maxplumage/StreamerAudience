@@ -83,6 +83,16 @@ func _exit_tree() -> void:
 		i.wait_to_finish()
 
 
+func _process(delta: float) -> void:
+	await get_tree().create_timer(0.5).timeout
+	
+	for soundboard in _load_queue:
+		if _load_queue[soundboard].is_empty():
+			_load_queue.erase(soundboard)
+			_initialized[soundboard] = true
+			call_deferred("emit_signal", "_initialization_finished", soundboard)
+
+
 
 func _initialize_sounds(from: String) -> void:
 	if not _soundboards.get(from):
@@ -165,11 +175,6 @@ func _thread_progress_queue() -> Dictionary:
 	var category_to_load: String = ""
 	
 	if _load_queue[soundboard_to_load].is_empty():
-		_mutex.lock()
-		_load_queue.erase(soundboard_to_load)
-		_initialized[soundboard_to_load] = true
-		_mutex.unlock()
-		call_deferred("emit_signal", "_initialization_finished", soundboard_to_load)
 		return {}
 	
 	_mutex.lock()
