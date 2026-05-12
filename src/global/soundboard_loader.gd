@@ -17,6 +17,7 @@ var _semaphore: Semaphore = Semaphore.new()
 var _load_queue: Dictionary[String, Array] = {}
 
 
+
 func _enter_tree() -> void:
 	for i in 4:
 		var new_thread: Thread = Thread.new()
@@ -32,7 +33,7 @@ func _ready() -> void:
 	var template_exists: bool = DirAccess.dir_exists_absolute(soundboard_dir.path_join(template_name))
 	
 	if not template_exists:
-		printerr("SoundboardLoader: could not find template %s at %s, aborting load..." % [template_name, soundboard_dir])
+		printerr("SoundboardLoader[", OS.get_thread_caller_id(), "]: could not find template %s at %s, aborting load..." % [template_name, soundboard_dir])
 		return
 	
 	var dir: DirAccess = DirAccess.open(soundboard_dir)
@@ -84,42 +85,51 @@ func _exit_tree() -> void:
 
 func _initialize_sounds(from: String) -> void:
 	if not _soundboards.get(from):
-		printerr("SoundboardLoader: soundboard %s does not exist, aborting initialization...")
+		printerr("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s does not exist, aborting initialization...")
 		return
 	
 	if _initialized[from]:
-		print("SoundboardLoader: soundboard %s already initialized, aborting initialization...")
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s already initialized, aborting initialization...")
 		return
 	
 	var soundboard_folder_exists: bool = DirAccess.dir_exists_absolute(soundboard_dir.path_join(from))
 	
 	if not soundboard_folder_exists:
-		printerr("SoundboardLoader: could not access soundboard folder %s at %s, aborting initialization..." % [from, soundboard_dir])
+		printerr("SoundboardLoader[", OS.get_thread_caller_id(), "]: could not access soundboard folder %s at %s, aborting initialization..." % [from, soundboard_dir])
 		return
 	
 	var soundboard_categories: PackedStringArray = _soundboards[from].keys()
 	_mutex.lock()
 	_load_queue[from] = soundboard_categories
 	_mutex.unlock()
-	_semaphore.post()
+	
+	for i in _threads.size():
+		_semaphore.post()
 
 
 
 func _thread_load_sounds() -> void:
+	print("SoundboardLoader[", OS.get_thread_caller_id(), "]: started.")
+	
 	while true:
 		if is_queued_for_deletion():
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: exiting...")
 			break
 		
-		var load_dict: Dictionary = _thread_get_next_in_queue()
+		_mutex.lock()
+		var load_dict: Dictionary = _thread_progress_queue()
+		_mutex.unlock()
 		
 		if load_dict.is_empty():
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: waiting for more to load.")
 			_semaphore.wait()
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: resumed.")
 			continue
 		
 		var category_sounds: PackedStringArray = DirAccess.get_files_at(soundboard_dir.path_join(load_dict.soundboard).path_join(load_dict.category))
 		
 		if category_sounds.is_empty():
-			print("SoundboardLoader: load_dict.category %s in %s returned empty." % [load_dict.category, load_dict.soundboard])
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: category %s in %s returned empty." % [load_dict.category, load_dict.soundboard])
 			continue
 		
 		for sound in category_sounds:
@@ -134,42 +144,47 @@ func _thread_load_sounds() -> void:
 				"wav":
 					loaded_sound = AudioStreamWAV.load_from_file(full_path)
 				_:
-					print("SoundboardLoader: skipping over unsupported file %s." % [sound])
+					print("SoundboardLoader[", OS.get_thread_caller_id(), "]: skipping over unsupported file %s." % [sound])
 					continue
 			
 			_mutex.lock()
 			_soundboards[load_dict.soundboard][load_dict.category].append(loaded_sound)
 			_mutex.unlock()
 		
-		if not _load_queue.is_empty():
-			if _load_queue[load_dict.soundboard].is_empty():
-				_mutex.lock()
-				_load_queue.erase(load_dict.soundboard)
-				_initialized[load_dict.soundboard] = true
-				_mutex.unlock()
-				print("SoundboardLoader: soundboard %s successfully initialized!" % [load_dict.soundboard])
-				call_deferred("emit_signal", "_initialization_finished", load_dict.soundboard)
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: ", load_dict.category, " in ", load_dict.soundboard, " loaded successfully.")
 
 
-func _thread_get_next_in_queue() -> Dictionary:
+
+
+func _thread_progress_queue() -> Dictionary:
 	if _load_queue.is_empty():
 		return {}
 	
-	_mutex.lock()
 	var soundboard_to_load: String = _load_queue.keys().front()
-	var category_to_load: String = _load_queue[soundboard_to_load].pop_back()
+	var category_to_load: String = ""
+	
+	if _load_queue[soundboard_to_load].is_empty():
+		_mutex.lock()
+		_load_queue.erase(soundboard_to_load)
+		_initialized[soundboard_to_load] = true
+		_mutex.unlock()
+		call_deferred("emit_signal", "_initialization_finished", soundboard_to_load)
+		return {}
+	
 	_mutex.lock()
+	category_to_load = _load_queue[soundboard_to_load].pop_front()
+	_mutex.unlock()
 	return {soundboard = soundboard_to_load, category = category_to_load}
 
 
 
 func get_default_chat_sounds(from: String) -> Array:
 	if not _soundboards.has(default_chat_sounds_name):
-		print("SoundboardLoader: default chat sounds folder %s does not exist, returning empty..." % [default_chat_sounds_name])
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: default chat sounds folder %s does not exist, returning empty..." % [default_chat_sounds_name])
 		return []
 	
 	if not _soundboards[default_chat_sounds_name].has(from):
-		print("SoundboardLoader: chat sounds category %s does not exist, returning empty..." % [from])
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: chat sounds category %s does not exist, returning empty..." % [from])
 		return []
 	
 	return _soundboards[default_chat_sounds_name][from]
@@ -177,17 +192,17 @@ func get_default_chat_sounds(from: String) -> Array:
 
 func get_soundboard_sounds(from: String) -> Dictionary[String, Array]:
 	if from == default_chat_sounds_name:
-		print("SoundboardLoader: cannot use get_soundboard_sounds to retrieve default chat sounds. ",
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: cannot use get_soundboard_sounds to retrieve default chat sounds. ",
 				"Use get_default_chat_sounds instead. Returning empty...")
 		return {}
 	
 	if not _soundboards.has(from):
-		print("SoundboardLoader: soundboard %s does not exist, returning empty..." % from)
+		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s does not exist, returning empty..." % from)
 		return {}
 	
 	if _initialized[from] == false:
 		if not _load_queue.has(from):
-			print("SoundboardLoader: soundboard %s accessed for the first time, initializing..." % from)
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s accessed for the first time, initializing..." % from)
 			_initialize_sounds(from)
 		
 		var _is_soundboard_init_finished: bool = await _initialization_finished == from
