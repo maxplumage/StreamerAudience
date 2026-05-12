@@ -4,13 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://di06h5d2kvq2a" path="res://assets/pawn/pawn_head.png" id="2_18umi"]
 [ext_resource type="Script" uid="uid://xhtcxx4oecie" path="res://src/audience/pawn/pawn_part.gd" id="2_raayl"]
 [ext_resource type="Texture2D" uid="uid://i55pr2npfchb" path="res://assets/pawn/pawn_head_phong.png" id="3_raayl"]
-[ext_resource type="Script" uid="uid://qeqo0epyhch8" path="res://src/audio_emitter/audio_emitter.gd" id="4_m4ler"]
 [ext_resource type="Texture2D" uid="uid://dm3q88y0my2pi" path="res://assets/pawn/pawn_body.png" id="4_obidy"]
 [ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/audio_emitter/sound_bank/sound_bank_default.tres" id="5_2rj15"]
 [ext_resource type="Texture2D" uid="uid://omb7ijro6c5a" path="res://assets/pawn/pawn_body_phong.png" id="5_fgjt4"]
+[ext_resource type="Script" uid="uid://brs3e7lrg78yy" path="res://src/audience/pawn/soundboard.gd" id="7_raayl"]
 
 [node name="Pawn" type="VBoxContainer" unique_id=607940631]
-visible = false
 offset_right = 19.0
 offset_bottom = 68.0
 script = ExtResource("1_tr7uh")
@@ -72,12 +71,9 @@ pivot_offset_ratio = Vector2(0.5, 1)
 texture = ExtResource("5_fgjt4")
 stretch_mode = 3
 
-[node name="AudioEmitter" type="Node" parent="." unique_id=1553943640]
-script = ExtResource("4_m4ler")
+[node name="SoundBoard" type="Node" parent="." unique_id=1553943640]
+script = ExtResource("7_raayl")
 sound_bank = ExtResource("5_2rj15")
 audio_bus = "PawnUnused"
 players_interruptible = true
-tracksig-tool_mode = 0
-tracksig-node = NodePath("")
-tracksig-signal = ""
 metadata/_custom_type_script = "uid://qeqo0epyhch8"
