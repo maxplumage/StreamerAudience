@@ -3,11 +3,13 @@
 [ext_resource type="Script" uid="uid://hb6yjbhwcg58" path="res://src/audience/pawn/pawn.gd" id="1_tr7uh"]
 [ext_resource type="Texture2D" uid="uid://di06h5d2kvq2a" path="res://assets/pawn/pawn_head.png" id="2_18umi"]
 [ext_resource type="Script" uid="uid://xhtcxx4oecie" path="res://src/audience/pawn/pawn_part.gd" id="2_raayl"]
-[ext_resource type="Texture2D" uid="uid://i55pr2npfchb" path="res://assets/pawn/pawn_head_phong.png" id="3_raayl"]
+[ext_resource type="Texture2D" uid="uid://dprlvc3ha8pvx" path="res://assets/pawn/pawn_head_rim.png" id="4_fgjt4"]
 [ext_resource type="Texture2D" uid="uid://dm3q88y0my2pi" path="res://assets/pawn/pawn_body.png" id="4_obidy"]
 [ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/audio_emitter/sound_bank/sound_bank_default.tres" id="5_2rj15"]
-[ext_resource type="Texture2D" uid="uid://omb7ijro6c5a" path="res://assets/pawn/pawn_body_phong.png" id="5_fgjt4"]
+[ext_resource type="Texture2D" uid="uid://briyjioyrl4lx" path="res://assets/pawn/pawn_head_base_light.png" id="5_5nxiu"]
+[ext_resource type="Texture2D" uid="uid://odciq7a6udp8" path="res://assets/pawn/pawn_body_rim.png" id="7_hidvh"]
 [ext_resource type="Script" uid="uid://brs3e7lrg78yy" path="res://src/audience/pawn/soundboard.gd" id="7_raayl"]
+[ext_resource type="Texture2D" uid="uid://dcpq75myoev46" path="res://assets/pawn/pawn_body_base_light.png" id="8_k6d73"]
 
 [node name="Pawn" type="VBoxContainer" unique_id=607940631]
 offset_right = 19.0
@@ -32,14 +34,26 @@ pivot_offset_ratio = Vector2(0.5, 1)
 texture = ExtResource("2_18umi")
 stretch_mode = 3
 
-[node name="Phong" type="TextureRect" parent="PawnHead" unique_id=38622258]
+[node name="BaseLight" type="TextureRect" parent="PawnHead" unique_id=38065194]
+modulate = Color(1, 1, 1, 0.25)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 0.37500003
+offset_right = 19.0
+offset_bottom = 0.99999905
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("5_5nxiu")
+stretch_mode = 3
+
+[node name="RimLight" type="TextureRect" parent="PawnHead" unique_id=38622258]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_bottom = 0.37500003
 offset_right = 19.0
 pivot_offset_ratio = Vector2(0.5, 1)
-texture = ExtResource("3_raayl")
+texture = ExtResource("4_fgjt4")
 stretch_mode = 3
 
 [node name="PawnBody" type="Control" parent="." unique_id=69572452]
@@ -59,7 +73,8 @@ pivot_offset_ratio = Vector2(0.5, 1)
 texture = ExtResource("4_obidy")
 stretch_mode = 3
 
-[node name="Phong" type="TextureRect" parent="PawnBody" unique_id=2021585008]
+[node name="BaseLight" type="TextureRect" parent="PawnBody" unique_id=1665929137]
+modulate = Color(1, 1, 1, 0.25)
 texture_filter = 1
 layout_mode = 1
 anchors_preset = -1
@@ -68,7 +83,19 @@ anchor_bottom = -0.187
 offset_right = 19.0
 offset_bottom = -0.015999794
 pivot_offset_ratio = Vector2(0.5, 1)
-texture = ExtResource("5_fgjt4")
+texture = ExtResource("8_k6d73")
+stretch_mode = 3
+
+[node name="RimLight" type="TextureRect" parent="PawnBody" unique_id=2021585008]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = -0.75000006
+anchor_bottom = -0.187
+offset_right = 19.0
+offset_bottom = -0.015999794
+pivot_offset_ratio = Vector2(0.5, 1)
+texture = ExtResource("7_hidvh")
 stretch_mode = 3
 
 [node name="SoundBoard" type="Node" parent="." unique_id=1553943640]
