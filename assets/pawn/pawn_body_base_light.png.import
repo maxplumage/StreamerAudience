@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://omb7ijro6c5a"
-path="res://.godot/imported/pawn_body_phong.png-f522fc2a8fd8c98f482f705bc8dbddfc.ctex"
+uid="uid://dcpq75myoev46"
+path="res://.godot/imported/pawn_body_base_light.png-52beddac67ce3672dd2636263bc0b410.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/pawn/pawn_body_phong.png"
-dest_files=["res://.godot/imported/pawn_body_phong.png-f522fc2a8fd8c98f482f705bc8dbddfc.ctex"]
+source_file="res://assets/pawn/pawn_body_base_light.png"
+dest_files=["res://.godot/imported/pawn_body_base_light.png-52beddac67ce3672dd2636263bc0b410.ctex"]
 
 [params]
 
