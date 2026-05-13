@@ -49,7 +49,7 @@ func load_soundboard(soundboard_dict: Dictionary) -> void:
 	
 	if soundboard_dict.is_default:
 		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(SoundboardLoader.fallback_name)
-		soundboard_sounds.chat_sounds = SoundboardLoader.get_default_chat_sounds(soundboard_dict.name)
+		soundboard_sounds.chat = await SoundboardLoader.get_default_chat_sounds(soundboard_dict.name)
 	else:
 		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(soundboard_dict.name)
 	
