@@ -13,6 +13,7 @@ config_version=5
 config/name="StreamerAudience"
 run/main_scene="uid://p3f8b86svphb"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+run/max_fps=60
 config/icon="res://icon.svg"
 
 [audio]
