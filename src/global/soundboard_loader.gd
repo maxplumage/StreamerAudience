@@ -193,6 +193,12 @@ func get_default_chat_sounds(from: String) -> Array:
 		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: chat sounds category %s does not exist, returning empty..." % [from])
 		return []
 	
+	if _initialized[default_chat_sounds_name] == false:
+		var _is_soundboard_init_finished: bool = await _initialization_finished == default_chat_sounds_name
+		
+		while not _is_soundboard_init_finished:
+			_is_soundboard_init_finished = await _initialization_finished == default_chat_sounds_name
+	
 	return _soundboards[default_chat_sounds_name][from]
 
 
