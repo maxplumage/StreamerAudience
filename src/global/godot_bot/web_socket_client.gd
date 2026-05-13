@@ -25,7 +25,7 @@ func poll() -> void:
 			connection_closed.emit()
 	
 	while socket.get_ready_state() == socket.STATE_OPEN and socket.get_available_packet_count():
-		print(socket.get_available_packet_count())
+		#print(socket.get_available_packet_count())
 		message_received.emit(get_message())
 
 
