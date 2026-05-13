@@ -34,6 +34,13 @@ var _breathing_cycle: float = 0.0
 
 
 
+func _ready() -> void:
+	StreamerBot.chat_message_sent.connect(_on_StreamerBot_chat_message_sent)
+	StreamerBot.reward_redeemed.connect(_on_StreamerBot_reward_redeemed)
+	_breathing_cycle = randf_range(0, 15)
+
+
+
 func _process(delta: float) -> void:
 	if is_speaking():
 		_breathing_cycle = 0.0
@@ -48,9 +55,9 @@ func _process(delta: float) -> void:
 					1 + (soundboard.get_linear_speaking_vol()* 0.5))
 		)
 	else:
-		var sin: float = sin(wrapf(_breathing_cycle, -PI, PI))
+		var sin: float = sin(_breathing_cycle)
 		
-		pawn_head.set_part_scale(Vector2(1 - (0.05 * sin), 1 + (0.05 * sin)))
+		pawn_head.set_part_scale(Vector2(1 - (0.08 * sin), 1 + (0.05 * sin)))
 		pawn_head.position = Vector2(0, -15) * (0.1 * sin)
 		pawn_body.set_part_scale(Vector2(1 - (0.1 * sin), 1 + (0.1 * sin)))
 		_breathing_cycle += delta
@@ -74,7 +81,7 @@ func set_id(new_id: int) -> void:
 	if not id == current_id:
 		var viewer_data: Dictionary = ViewerDatabase.get_viewer_data_by_id(id)
 		
-		soundboard.update_audio_bus
+		soundboard.update_audio_bus()
 		soundboard.load_soundboard(viewer_data.soundboard)
 		viewer_changed.emit(id)
 
@@ -82,3 +89,14 @@ func set_id(new_id: int) -> void:
 
 func is_speaking() -> bool:
 	return soundboard.is_playing()
+
+
+
+func _on_StreamerBot_chat_message_sent(user_name: String, user_id: int, message: String, is_first_words: bool) -> void:
+	speak("chat")
+
+
+func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: String, input: String) -> void:
+	match reward:
+		_:
+			speak(reward.to_lower())
