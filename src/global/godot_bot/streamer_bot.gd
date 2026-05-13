@@ -68,37 +68,65 @@ func _on_message_recieved(message):
 	
 	if parsed.has("data"):
 		var event_data: Dictionary = parsed["data"]
+		var sorted_data: Dictionary = {}
 		
 		match parsed["event"].type:
 			"ChatMessage":
+				sorted_data.name = event_data["user"].name
+				sorted_data.id = int(event_data["user"].id)
+				sorted_data.message = event_data["message"].message
+				
 				chat_message_sent.emit(
-					event_data["user"].name,
-					event_data["user"].id, 
-					event_data["message"], 
+					sorted_data.name,
+					sorted_data.id, 
+					sorted_data.message, 
 					false
 				)
+				print(sorted_data.name, "[", sorted_data.id, "]: ", sorted_data.message)
 			"FirstWords":
+				sorted_data.name = event_data["user"].name
+				sorted_data.id = int(event_data["user"].id)
+				sorted_data.message = event_data["message"].message
+				
 				chat_message_sent.emit(
-					event_data["user"].name,
-					event_data["user"].id, 
-					event_data["message"], 
+					sorted_data.name,
+					sorted_data.id, 
+					sorted_data.message, 
 					true
 				)
+				print(sorted_data.name, "[", sorted_data.id, "]: ", sorted_data.message, " (First words!)")
 			"RewardRedemption":
+				sorted_data.name = event_data["user_name"]
+				sorted_data.id = int(event_data["user_id"])
+				sorted_data.reward = event_data["reward"].title
+				sorted_data.input = event_data["user_input"]
+				
 				reward_redeemed.emit(
-					event_data["user_name"], 
-					event_data["user_id"], 
-					event_data["reward"].title,
-					event_data["reward"].prompt
+					sorted_data.name, 
+					sorted_data.id, 
+					sorted_data.reward,
+					sorted_data.input
 				)
+				print(sorted_data.name, "[", sorted_data.id, "] has redeemed ", sorted_data.reward, " with input ", sorted_data.input)
 			"Follow":
-				viewer_followed.emit(event_data["user_name"], event_data["user_id"])
+				sorted_data.name = event_data["user_name"]
+				sorted_data.id = int(event_data["user_id"])
+				viewer_followed.emit(sorted_data.name, sorted_data.id)
+				print(sorted_data.name, "[", sorted_data.id, "] has followed your channel!")
 			"Sub":
+				sorted_data.name = event_data["user"].name
+				sorted_data.id = int(event_data["user"].id)
+				sorted_data.tier = int(event_data["sub_tier"]) / 1000 if not event_data["is_prime"] else 0
+				sorted_data.duration = int(event_data["duration_months"]) 
+				
 				viewer_subbed.emit(
-					event_data["user"].name, 
-					event_data["user"].id,
-					event_data["sub_tier"],
-					event_data["duration_months"]
+					sorted_data.name, 
+					sorted_data.id,
+					sorted_data.tier,
+					sorted_data.duration
 				)
+				print(sorted_data.name, "[", sorted_data.id, "] has subbed with tier ", 
+						sorted_data.tier if not sorted_data.tier == 0 else "prime", 
+						" for ", sorted_data.duration, " months!")
 	
-	print("Got message: %s" % parsed)
+	#print("Got message: %s" % parsed)
