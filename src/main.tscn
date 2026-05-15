@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://p3f8b86svphb"]
+
+[ext_resource type="Script" uid="uid://b0p8fl2vuxkaa" path="res://src/main.gd" id="1_gh0ne"]
+[ext_resource type="Script" uid="uid://1inhos0vd0rm" path="res://src/audience/audience.gd" id="2_5q4o7"]
+
+[node name="Main" type="Node" unique_id=1514537134]
+script = ExtResource("1_gh0ne")
+
+[node name="Audience" type="VBoxContainer" parent="." unique_id=818727639]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_5q4o7")
+seats_per_row = 30
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2102768748]
+anchor_mode = 0
+zoom = Vector2(3, 3)
+
+[node name="Viewers" type="Node" parent="." unique_id=161588952]
