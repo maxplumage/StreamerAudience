@@ -3,6 +3,25 @@
 [ext_resource type="Script" uid="uid://cvxikpkjs10xl" path="res://src/audience/seat/seat.gd" id="1_1402q"]
 [ext_resource type="Texture2D" uid="uid://cb8i73r86pw2w" path="res://assets/seat/seat.png" id="2_odgto"]
 [ext_resource type="Texture2D" uid="uid://bcj074gu38ib3" path="res://assets/seat/seat_phong_vacancy.png" id="3_ibfmu"]
+[ext_resource type="FontFile" uid="uid://ckbwk36snf0he" path="res://zig_____.ttf" id="4_ibfmu"]
+[ext_resource type="FontFile" uid="uid://bwcvaxyg6i5vx" path="res://Kongtext-Regular.otf" id="5_n767x"]
+
+[sub_resource type="FontVariation" id="FontVariation_yk4f6"]
+base_font = ExtResource("4_ibfmu")
+spacing_glyph = 1
+
+[sub_resource type="LabelSettings" id="LabelSettings_ldjba"]
+font = SubResource("FontVariation_yk4f6")
+font_size = 5
+font_color = Color(1, 1, 1, 0.3764706)
+
+[sub_resource type="FontVariation" id="FontVariation_itoxi"]
+base_font = ExtResource("5_n767x")
+
+[sub_resource type="LabelSettings" id="LabelSettings_n767x"]
+font = SubResource("FontVariation_itoxi")
+font_size = 5
+font_color = Color(1, 1, 1, 0.37254903)
 
 [node name="Seat" type="Control" unique_id=172949054]
 custom_minimum_size = Vector2(17, 20)
@@ -28,3 +47,24 @@ offset_right = 21.0
 offset_bottom = 27.0
 texture = ExtResource("2_odgto")
 stretch_mode = 3
+
+[node name="SeatNumberLabel" type="Label" parent="." unique_id=379233753]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 14.0
+offset_bottom = 20.104168
+text = "01"
+label_settings = SubResource("LabelSettings_ldjba")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeatPawnInitialLabel" type="Label" parent="." unique_id=1208078697]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 22.0
+offset_right = 18.0
+offset_bottom = 27.0
+text = "ikh"
+label_settings = SubResource("LabelSettings_n767x")
+uppercase = true

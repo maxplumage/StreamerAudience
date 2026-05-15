@@ -9,9 +9,15 @@ var is_seating_pawn: bool = false:
 
 @onready var seat_sprite: TextureRect = $SeatSprite
 @onready var seat_phong_sprite: TextureRect = $SeatPhongSprite
+@onready var seat_number_label: Label = $SeatNumberLabel
 
 
 func _ready() -> void:
+	seat_number_label.text = str(get_index() + 1)
+	
+	if get_index() + 1 < 10:
+		seat_number_label.text = seat_number_label.text.insert(0, "0")
+	
 	is_seating_pawn = true
 
 
