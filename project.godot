@@ -46,6 +46,7 @@ version_control/autoload_on_startup=true
 [gui]
 
 common/snap_controls_to_pixels=false
+fonts/dynamic_fonts/use_oversampling=false
 
 [physics]
 
