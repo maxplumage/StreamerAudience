@@ -16,7 +16,7 @@ func set_color(new_color: Color) -> void:
 	
 	color = new_color
 	base.modulate = color
-	base_light.modulate = Color(color, 0.25)
+	base_light.modulate = color
 	rim_light.modulate = Color.WHITE.blend(Color(color, 0.4))
 
 func set_part_scale(new_scale: Vector2) -> void:
