@@ -5,6 +5,7 @@ signal reward_redeemed(user_name: String, id: int, reward_name: String, prompt: 
 signal viewer_subbed(user_name: String, id: int, tier: int, months: int)
 signal viewer_followed(user_name: String, id: int)
 signal viewer_tipped(user_name: String, id: int, amount: float)
+signal present_viewers_updated(viewer_list: Array)
 
 var websocket_url: String = "ws://127.0.0.1:8080/"
 var message_to_send: String = ""
@@ -16,10 +17,13 @@ var _subscribed_events: Dictionary[String, Array] = {
 		"RewardRedemption",
 		"Sub",
 		"Follow",
-		"PresentViewers"
+	],
+	general = [
+		"Custom"
 	]
 }
 var _present_viewers: Dictionary = {}
+var _last_redemption_data: Dictionary = {}
 var _client: WebSocketClient = WebSocketClient.new()
 
 
@@ -51,6 +55,25 @@ func _subscribe_to_events() -> void:
 	}
 	
 	_client.send(JSON.stringify(data_to_send))
+
+
+
+func refund_reward() -> void:
+	var dict: Dictionary = {
+	  request = "DoAction",
+	  action = {
+		id = "e2815619-24a3-4814-9645-fbfbf0ea12b2",
+		name = "Stream Action: Refund Reward"
+	  },
+	  args = _last_redemption_data,
+	  id = "godot:req:21015"
+	}
+	
+	print("StreamerBot: refunded ", _last_redemption_data.reward, " from ", 
+			_last_redemption_data.userName, "[", _last_redemption_data.userId,"] with input",
+					_last_redemption_data.rawInput, " .")
+	_client.send(JSON.stringify(dict))
+
 
 
 func _on_websocket_client_close():
@@ -101,12 +124,22 @@ func _on_message_recieved(message):
 				sorted_data.reward = event_data["reward"].title
 				sorted_data.input = event_data["user_input"]
 				
+				_last_redemption_data = {
+					userId = sorted_data.id,
+					userName = sorted_data.name,
+					reward = sorted_data.reward,
+					rewardId = event_data["reward"].id,
+					redemptionId = event_data["id"],
+					rawInput = sorted_data.input
+				}
+				
 				reward_redeemed.emit(
 					sorted_data.name, 
 					sorted_data.id, 
 					sorted_data.reward,
 					sorted_data.input
 				)
+				
 				print(sorted_data.name, "[", sorted_data.id, "] has redeemed ", sorted_data.reward, " with input ", sorted_data.input)
 			"Follow":
 				sorted_data.name = event_data["user_name"]
@@ -128,5 +161,12 @@ func _on_message_recieved(message):
 				print(sorted_data.name, "[", sorted_data.id, "] has subbed with tier ", 
 						sorted_data.tier if not sorted_data.tier == 0 else "prime", 
 						" for ", sorted_data.duration, " months!")
+			"Custom":
+				var custom_event: String = event_data["event"]
+				
+				match custom_event:
+					"PresentViewers":
+						var e = JSON.parse_string(event_data["users"])
+						print(JSON.parse_string(event_data["users"]))
 	
-	#print("Got message: %s" % parsed)
+	print("Got message: %s" % parsed)
