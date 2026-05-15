@@ -166,7 +166,8 @@ func _on_message_recieved(message):
 				
 				match custom_event:
 					"PresentViewers":
-						var e = JSON.parse_string(event_data["users"])
-						print(JSON.parse_string(event_data["users"]))
+						var parsed_dict: Dictionary = JSON.parse_string(event_data["users"])
+						_present_viewers = parsed_dict
+						present_viewers_updated.emit(_present_viewers)
 	
 	print("Got message: %s" % parsed)
