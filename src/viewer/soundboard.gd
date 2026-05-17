@@ -9,9 +9,9 @@ var _is_getting_sounds_from_soundboard: bool = false
 func _ready() -> void:
 	_audio_bus_idx = AudioServer.bus_count
 	AudioServer.add_bus(_audio_bus_idx)
-	AudioServer.set_bus_send(_audio_bus_idx, "PawnsMaster")
+	AudioServer.set_bus_send(_audio_bus_idx, "ViewerMaster")
 	
-	var template_idx: int = AudioServer.get_bus_index("PawnAudioTemplate")
+	var template_idx: int = AudioServer.get_bus_index("ViewerAudioTemplate")
 	
 	for i in AudioServer.get_bus_effect_count(template_idx):
 		AudioServer.add_bus_effect(_audio_bus_idx, AudioServer.get_bus_effect(template_idx, i))
@@ -34,10 +34,11 @@ func update_audio_bus() -> void:
 	var audio_bus_name: String = ""
 	
 	if not get_parent().id == -1:
-		audio_bus_name = str("Seat ", get_parent().seat, ", Row ", get_parent().row)
+		var viewer_name: String = ViewerDatabase.viewer_data_get_var(get_parent().id, "user_name", "undefined")
+		audio_bus_name = str(viewer_name, "[", get_parent().id, "]")
 		AudioServer.set_bus_name(_audio_bus_idx, audio_bus_name)
 	else:
-		audio_bus_name = "PawnUnused"
+		audio_bus_name = "ViewerUnused"
 	
 	audio_bus = audio_bus_name
 	_is_audio_bus_update_queued = false
@@ -50,11 +51,17 @@ func load_soundboard(soundboard_dict: Dictionary) -> void:
 	if soundboard_dict.is_default:
 		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(SoundboardLoader.fallback_name)
 		soundboard_sounds.chat = await SoundboardLoader.get_default_chat_sounds(soundboard_dict.name)
+		
+		if soundboard_sounds.chat.is_empty():
+			var rand_chat_sound: String = SoundboardLoader.get_rand_new_viewer_chat_sound()
+			soundboard_sounds.chat = await SoundboardLoader.get_default_chat_sounds(rand_chat_sound)
 	else:
 		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(soundboard_dict.name)
 	
 	if soundboard_sounds.is_empty():
 		return
+	
+	sound_bank = SoundBank.new()
 	
 	for category in soundboard_sounds:
 		if not sound_bank.get_category(category):
