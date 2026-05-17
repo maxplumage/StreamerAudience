@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dfbl2f24x38c8"]
+
+[ext_resource type="Script" uid="uid://cr3wsblg8oxoi" path="res://src/viewer/viewer.gd" id="1_eyasx"]
+[ext_resource type="Script" uid="uid://brs3e7lrg78yy" path="res://src/viewer/soundboard.gd" id="2_eyasx"]
+[ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/audio_emitter/sound_bank/sound_bank_default.tres" id="3_68bid"]
+
+[node name="Viewer" type="Node2D" unique_id=1808926306]
+script = ExtResource("1_eyasx")
+
+[node name="Soundboard" type="Node" parent="." unique_id=1974401727]
+script = ExtResource("2_eyasx")
+sound_bank = ExtResource("3_68bid")
+players_follow_parent_node = true
+players_interruptible = true
+metadata/_custom_type_script = "uid://qeqo0epyhch8"
+
+[node name="SilenceTimer" type="Timer" parent="." unique_id=1000922212]
+process_callback = 0
+wait_time = 0.001
+one_shot = true
+
+[node name="ChatCooldownTimer" type="Timer" parent="." unique_id=673572086]
+process_callback = 0
+wait_time = 10.0
+autostart = true
