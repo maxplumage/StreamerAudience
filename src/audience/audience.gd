@@ -1,5 +1,6 @@
 @tool
 extends VBoxContainer
+class_name Audience
 
 const ROW: PackedScene = preload("res://src/audience/row/row.tscn")
 
@@ -9,6 +10,7 @@ const ROW: PackedScene = preload("res://src/audience/row/row.tscn")
 	set = set_seats_per_row
 
 var _is_updating: bool = false
+var _seats: Dictionary[int, Array] = {}
 
 
 
@@ -31,14 +33,53 @@ func _update_rows() -> void:
 	if rows_current > rows:
 		for i in rows_current - rows:
 			get_child(i).queue_free()
+			_seats.erase(i)
 	elif rows_current < rows:
 		for i in rows - rows_current:
 			add_child(ROW.instantiate())
+			_seats[i] = []
 	
 	for i in get_children():
 		i.set_seats(seats_per_row)
+		_seats[i.get_index()].resize(seats_per_row)
 	
 	_is_updating = false
+
+
+
+func seat_viewer(viewer: Viewer, row: int = -1, seat: int = -1) -> void:
+	if is_viewer_seated(viewer) or viewer == null:
+		return
+	
+	var seat_success: bool = false
+	
+	if row == -1 or seat == -1:
+		var available_seats: Dictionary[int, Array] = get_available_seats()
+		var rand_row: int = randi_range(0, available_seats.size() - 1)
+		var rand_seat: int = randi_range(0, available_seats[rand_row].size() - 1)
+		seat_success = get_child(rand_row).seat_viewer(viewer, rand_seat)
+		
+		if seat_success:
+			_seats[rand_row][rand_seat] = viewer
+	else:
+		seat_success = get_child(row).seat_viewer(viewer, seat)
+		
+		if seat_success:
+			_seats[row][seat] = viewer
+	
+	if not seat_success:
+		print("Audience: could not seat viewer ", viewer.name, " in row ", row, 
+				" at seat ", seat, ". Likely occupied.")
+
+
+func eject_viewer(row: int, seat: int) -> void:
+	var viewer_in_seat: Viewer = _seats[row][seat]
+	
+	if viewer_in_seat == null:
+		return
+	
+	get_child(row).eject_viewer(viewer_in_seat)
+	_seats[row][seat] = null
 
 
 
@@ -50,3 +91,46 @@ func set_rows(amount: int) -> void:
 func set_seats_per_row(amount: int) -> void:
 	seats_per_row = amount
 	_update_rows()
+
+
+
+func get_available_seats() -> Dictionary:
+	var available_seats: Dictionary[int, Array] = {}
+	
+	
+	for row in _seats:
+		for seat: int in _seats[row].size():
+			if _seats[row][seat] == null:
+				if not available_seats.get(row):
+					available_seats[row] = []
+				
+				available_seats[row].append(seat)
+	
+	return available_seats
+
+
+func get_viewer_seat_index(viewer: Viewer) -> Array[int]:
+	for row in _seats:
+		for seat in _seats[row].size():
+			if _seats[row][seat] == viewer:
+				return [row, seat]
+	
+	return []
+
+
+func is_seat_available(row: int, seat: int) -> bool:
+	if not _seats.has(row):
+		return false
+	
+	if seat > _seats[row].size() - 1:
+		return false
+	
+	return _seats[row][seat] == null
+
+
+func is_viewer_seated(viewer: Viewer) -> bool:
+	for i in _seats:
+		if viewer in _seats[i]:
+			return true
+	
+	return false
