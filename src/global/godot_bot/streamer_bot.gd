@@ -58,20 +58,37 @@ func _subscribe_to_events() -> void:
 
 
 
-func refund_reward() -> void:
+func refund_reward(...rejection_reason) -> void:
+	var redemption_dict: Dictionary = _last_redemption_data.duplicate(true)
+	redemption_dict.reason = rejection_reason
 	var dict: Dictionary = {
 	  request = "DoAction",
 	  action = {
 		id = "e2815619-24a3-4814-9645-fbfbf0ea12b2",
-		name = "Stream Action: Refund Reward"
-	  },
-	  args = _last_redemption_data,
-	  id = "godot:req:21015"
+		name = "Bot Action: Refund Reward"
+		},
+		args = redemption_dict,
+		id = "godot:req:21015"
 	}
 	
 	print("StreamerBot: refunded ", _last_redemption_data.reward, " from ", 
 			_last_redemption_data.userName, "[", _last_redemption_data.userId,"] with input",
-					_last_redemption_data.rawInput, " .")
+					_last_redemption_data.rawInput, ". Reason: ", rejection_reason)
+	bot_say("Sorry ", _last_redemption_data.userName, ", your reward redemption 
+			was rejected for the following: ", "".join(rejection_reason))
+	_client.send(JSON.stringify(dict))
+
+
+func bot_say(...message) -> void:
+	var dict: Dictionary = {
+		request = "DoAction",
+		action = {
+			id = "70108069-3e56-4af9-9f51-08953d45b5c0",
+			name = "Bot Action: Say"
+		},
+		args = {message = "".join(message)},
+		id = "godot:req:21015"
+	}
 	_client.send(JSON.stringify(dict))
 
 
@@ -167,7 +184,11 @@ func _on_message_recieved(message):
 				match custom_event:
 					"PresentViewers":
 						var parsed_dict: Dictionary = JSON.parse_string(event_data["users"])
-						_present_viewers = parsed_dict
+						_present_viewers.clear()
+						
+						for i in parsed_dict:
+							_present_viewers[int(i)] = parsed_dict[i]
+						
 						present_viewers_updated.emit(_present_viewers)
 	
-	print("Got message: %s" % parsed)
+	#print("Got message: %s" % parsed)
