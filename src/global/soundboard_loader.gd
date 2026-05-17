@@ -6,8 +6,8 @@ var soundboard_dir: String = "/home/eclipseofmoths/Documents/Streaming/soundboar
 var template_name: String = "00 - Template"
 var fallback_name: String = "00 - Default"
 var default_chat_sounds_name: String = "00 - Default - Chat Sounds"
-var new_viewer_default_chat_sounds: PackedStringArray = ["Half Life", "Half Life 2", "Quake"]
 
+var _default_chat_sounds: PackedStringArray = ["HL1", "HL2", "Quake"]
 var _soundboards: Dictionary[String, Dictionary] = {}
 var _initialized: Dictionary[String, bool] = {}
 # First time threading, baby. Holy shit everything loads so fast now. 
@@ -223,3 +223,15 @@ func get_soundboard_sounds(from: String) -> Dictionary[String, Array]:
 			_is_soundboard_init_finished = await _initialization_finished == from
 	
 	return _soundboards[from]
+
+
+func get_rand_new_viewer_chat_sound() -> String:
+	return _default_chat_sounds[randi() % _default_chat_sounds.size()]
+
+
+func has_soundboard(soundboard_name: String) -> bool:
+	return _soundboards.has(soundboard_name)
+
+
+func has_default_chat_sound(chat_sound_name: String) -> bool:
+	return _soundboards[default_chat_sounds_name].has(chat_sound_name)
