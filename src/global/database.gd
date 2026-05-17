@@ -4,8 +4,8 @@ signal viewer_data_changed(id: int, variable_name: String, new_value)
 
 const VIEWER_DICT_DEFAULT: Dictionary = {
 	user_name = "",
-	seat_initials = "",
-	pawn_color = "FFFFFF",
+	seat_initials = "nil",
+	pawn_color = "WHITE",
 	soundboard = {
 		is_default = true,
 		name = ""
@@ -22,20 +22,7 @@ var backup_frequency: Dictionary = {
 }: set = _set_backup_frequency
 
 var _local_dir: String = "res://database"
-var _viewers: Dictionary[int, Dictionary] = {
-	1: {
-		user_name = "",
-		pawn_color = Color(),
-		soundboard = {
-			is_default = true,
-			name = "HL1 Vort"
-		},
-		chat_frequency = 0.0,
-		alignment = 50.0,
-		sanity = 100,
-		volume_mod = 1.0,
-	}
-}
+var _viewers: Dictionary[int, Dictionary] = {}
 var _timer: Timer = Timer.new()
 
 
@@ -111,23 +98,26 @@ func _set_backup_frequency(new_dict: Dictionary) -> void:
 
 
 
-func viewer_data_initiailze(id: int) -> void:
+func viewer_data_initiailze(id: int, user_name: String) -> void:
 	if has_viewer(id):
 		print("StreamerBot: viewer data with id ", id, "already exists, aborting initializtion...")
 		return
 	
-	_viewers[id] = VIEWER_DICT_DEFAULT.duplicate(true)
+	var new_dict: Dictionary = VIEWER_DICT_DEFAULT.duplicate(true)
+	new_dict.user_name = user_name
+	new_dict.seat_initials = user_name.left(3)
+	_viewers[id] = new_dict
 
 
 
 func viewer_data_increment_var(id: int, variable_name: String, by: float, min: float = 0, max: float = 100.0) -> void:
 	if not has_viewer(id):
-		viewer_data_initiailze(id)
+		return
 	
 	var value = viewer_data_get_var(id, variable_name)
 	var target_var_type: int = typeof(value)
 	
-	if not target_var_type == TYPE_INT or not target_var_type == TYPE_FLOAT:
+	if not target_var_type == TYPE_INT and not target_var_type == TYPE_FLOAT:
 		print("StreamerBot: attempted to increment value of type ", target_var_type, 
 				" from variable ", variable_name, " in dict of id ", id, ".")
 		return
@@ -139,7 +129,7 @@ func viewer_data_increment_var(id: int, variable_name: String, by: float, min: f
 
 func viewer_data_set_var(id: int, variable_name: String, value) -> void:
 	if not has_viewer(id):
-		viewer_data_initiailze(id)
+		return
 	
 	if not _viewers[id].has(variable_name):
 		return
@@ -149,11 +139,11 @@ func viewer_data_set_var(id: int, variable_name: String, value) -> void:
 
 
 
-func viewer_data_get_var(id: int, variable_name: String):
+func viewer_data_get_var(id: int, variable_name: String, default = null):
 	if not has_viewer(id):
-		return
+		return default
 	
-	return _viewers[id].get(variable_name)
+	return _viewers[id].get(variable_name, default)
 
 
 func viewer_data_get_dict_copy(id: int) -> Dictionary:
