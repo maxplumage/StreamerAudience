@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cvxikpkjs10xl" path="res://src/audience/seat/seat.gd" id="1_1402q"]
 [ext_resource type="Texture2D" uid="uid://cb8i73r86pw2w" path="res://assets/seat/seat.png" id="2_odgto"]
-[ext_resource type="Texture2D" uid="uid://bcj074gu38ib3" path="res://assets/seat/seat_phong_vacancy.png" id="3_ibfmu"]
+[ext_resource type="Texture2D" uid="uid://bcj074gu38ib3" path="res://assets/seat/seat_rim_vacancy.png" id="3_ibfmu"]
 [ext_resource type="FontFile" uid="uid://ckbwk36snf0he" path="res://zig_____.ttf" id="4_ibfmu"]
 [ext_resource type="FontFile" uid="uid://bwcvaxyg6i5vx" path="res://Kongtext-Regular.otf" id="5_n767x"]
 
@@ -31,7 +31,7 @@ offset_right = 21.0
 offset_bottom = 40.0
 script = ExtResource("1_1402q")
 
-[node name="SeatPhongSprite" type="TextureRect" parent="." unique_id=1291112973]
+[node name="SeatRimLightingSprite" type="TextureRect" parent="." unique_id=1291112973]
 texture_filter = 1
 layout_mode = 0
 offset_right = 21.0
@@ -59,12 +59,13 @@ label_settings = SubResource("LabelSettings_ldjba")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SeatPawnInitialLabel" type="Label" parent="." unique_id=1208078697]
+[node name="SeatInitialsLabel" type="Label" parent="." unique_id=1208078697]
+visible = false
 layout_mode = 0
 offset_left = 3.0
 offset_top = 22.0
 offset_right = 18.0
 offset_bottom = 27.0
-text = "ikh"
+text = "nil"
 label_settings = SubResource("LabelSettings_n767x")
 uppercase = true
