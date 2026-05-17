@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcj074gu38ib3"
-path="res://.godot/imported/seat_phong_vacancy.png-a61c68b405d1b60513ae8cb8b1b2e172.ctex"
+uid="uid://jggb52141u82"
+path="res://.godot/imported/seat_rim_occupied.png-428f6dab13373602fa68ce5347b65210.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/seat/seat_phong_vacancy.png"
-dest_files=["res://.godot/imported/seat_phong_vacancy.png-a61c68b405d1b60513ae8cb8b1b2e172.ctex"]
+source_file="res://assets/seat/seat_rim_occupied.png"
+dest_files=["res://.godot/imported/seat_rim_occupied.png-428f6dab13373602fa68ce5347b65210.ctex"]
 
 [params]
 
