@@ -8,11 +8,26 @@
 [ext_resource type="Texture2D" uid="uid://briyjioyrl4lx" path="res://assets/pawn/pawn_head_base_light.png" id="5_5nxiu"]
 [ext_resource type="Texture2D" uid="uid://odciq7a6udp8" path="res://assets/pawn/pawn_body_rim.png" id="7_hidvh"]
 [ext_resource type="Texture2D" uid="uid://dcpq75myoev46" path="res://assets/pawn/pawn_body_base_light.png" id="8_k6d73"]
+[ext_resource type="Texture2D" uid="uid://8fq7rrkxyvq3" path="res://assets/status_effect/sleep/frame_1.png" id="9_hidvh"]
+[ext_resource type="Texture2D" uid="uid://cmixpnxg88sm8" path="res://assets/status_effect/sleep/frame_2.png" id="10_k6d73"]
+[ext_resource type="Texture2D" uid="uid://d1d1pnynx7d4" path="res://assets/status_effect/sleep/frame_3.png" id="11_gtj4q"]
+[ext_resource type="Texture2D" uid="uid://cwbov6eh6hlxh" path="res://assets/status_effect/sleep/frame_4.png" id="12_bhd3x"]
+
+[sub_resource type="AnimatedTexture" id="AnimatedTexture_2cy3t"]
+frames = 4
+speed_scale = 2.0
+frame_0/texture = ExtResource("9_hidvh")
+frame_1/texture = ExtResource("10_k6d73")
+frame_1/duration = 1.0
+frame_2/texture = ExtResource("11_gtj4q")
+frame_2/duration = 1.0
+frame_3/texture = ExtResource("12_bhd3x")
+frame_3/duration = 1.0
 
 [node name="Pawn" type="VBoxContainer" unique_id=607940631]
 custom_minimum_size = Vector2(17, 111)
 offset_right = 19.0
-offset_bottom = 111.0
+offset_bottom = 151.0
 script = ExtResource("1_tr7uh")
 
 [node name="PawnHead" type="Control" parent="." unique_id=1107043985]
@@ -104,7 +119,16 @@ pivot_offset_ratio = Vector2(0.5, 1)
 texture = ExtResource("7_hidvh")
 stretch_mode = 3
 
-[node name="SleepTimer" type="Timer" parent="." unique_id=1272778901]
-process_callback = 0
-wait_time = 900.0
-one_shot = true
+[node name="StatusEffects" type="Control" parent="." unique_id=1794214893]
+visible = false
+custom_minimum_size = Vector2(17, 16)
+layout_mode = 2
+
+[node name="Sleep" type="TextureRect" parent="StatusEffects" unique_id=7186110]
+layout_mode = 0
+offset_top = 19.0
+offset_right = 21.0
+offset_bottom = 35.0
+texture = SubResource("AnimatedTexture_2cy3t")
+expand_mode = 2
+stretch_mode = 4
