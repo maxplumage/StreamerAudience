@@ -5,6 +5,7 @@ signal _initialization_finished(soundboard: String)
 var soundboard_dir: String = "/home/eclipseofmoths/Documents/Streaming/soundboard"
 var template_name: String = "00 - Template"
 var fallback_name: String = "00 - Default"
+var global_name: String = "00 - Global"
 var default_chat_sounds_name: String = "00 - Default - Chat Sounds"
 
 var _default_chat_sounds: PackedStringArray = ["HL1", "HL2", "Quake"]
@@ -46,21 +47,25 @@ func _ready() -> void:
 	var file: String = dir.get_next()
 	
 	while not file.is_empty():
-		var exceptions: Array[bool] = [
+		var file_exceptions: Array[bool] = [
 			not file.get_extension().is_empty(),
 			file == template_name,
-			file == "_initialized"
 		]
 		
-		if true in exceptions:
+		if true in file_exceptions:
 			file = dir.get_next()
 			continue
 		
 		var soundboard_folders: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(file))
 		
 		for folder in soundboard_folders:
-			# Add an exception for default and default chat sounds.
-			if not file == default_chat_sounds_name or file == fallback_name:
+			var soundboard_exceptions: Array[bool] = [
+				file == default_chat_sounds_name,
+				file == fallback_name,
+				file == global_name
+			]
+			
+			if not true in soundboard_exceptions:
 				if not template_categories.has(folder):
 					continue
 			
@@ -73,6 +78,7 @@ func _ready() -> void:
 	
 	_initialize_sounds(fallback_name)
 	_initialize_sounds(default_chat_sounds_name)
+	_initialize_sounds(global_name)
 
 
 func _exit_tree() -> void:
@@ -148,11 +154,11 @@ func _thread_load_sounds() -> void:
 			var full_path: String = soundboard_dir.path_join(load_dict.soundboard).path_join(load_dict.category).path_join(sound)
 			
 			match sound.get_extension():
-				"ogg":
+				var ext when ext.matchn("ogg"):
 					loaded_sound = AudioStreamOggVorbis.load_from_file(full_path)
-				"mp3":
+				var ext when ext.matchn("mp3"):
 					loaded_sound = AudioStreamMP3.load_from_file(full_path)
-				"wav":
+				var ext when ext.matchn("wav"):
 					loaded_sound = AudioStreamWAV.load_from_file(full_path)
 				_:
 					print("SoundboardLoader[", OS.get_thread_caller_id(), "]: skipping over unsupported file %s." % [sound])
@@ -189,7 +195,7 @@ func get_default_chat_sounds(from: String) -> Array:
 		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: default chat sounds folder %s does not exist, returning empty..." % [default_chat_sounds_name])
 		return []
 	
-	if not _soundboards[default_chat_sounds_name].has(from):
+	if not has_default_chat_sound(from):
 		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: chat sounds category %s does not exist, returning empty..." % [from])
 		return []
 	
@@ -202,15 +208,14 @@ func get_default_chat_sounds(from: String) -> Array:
 	return _soundboards[default_chat_sounds_name][from]
 
 
-func get_soundboard_sounds(from: String) -> Dictionary[String, Array]:
-	if from == default_chat_sounds_name:
-		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: cannot use get_soundboard_sounds to retrieve default chat sounds. ",
-				"Use get_default_chat_sounds instead. Returning empty...")
-		return {}
+func get_soundboard_sounds(from: String, user_safeguards: bool = true) -> Dictionary[String, Array]:
+	if user_safeguards:
+		if not has_soundboard(from):
+			print("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s does not exist, returning empty..." % from)
+			return {}
 	
-	if not _soundboards.has(from):
-		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: soundboard %s does not exist, returning empty..." % from)
-		return {}
+	if from.matchn("default"):
+		from = fallback_name
 	
 	if _initialized[from] == false:
 		if not _load_queue.has(from):
@@ -222,6 +227,9 @@ func get_soundboard_sounds(from: String) -> Dictionary[String, Array]:
 		while not _is_soundboard_init_finished:
 			_is_soundboard_init_finished = await _initialization_finished == from
 	
+	if from.matchn("default"):
+		return _soundboards[fallback_name]
+	
 	return _soundboards[from]
 
 
@@ -230,7 +238,17 @@ func get_rand_new_viewer_chat_sound() -> String:
 
 
 func has_soundboard(soundboard_name: String) -> bool:
-	return _soundboards.has(soundboard_name)
+	if soundboard_name.matchn("default"):
+		return true
+	
+	var checks: Array[bool] = [
+		not soundboard_name == template_name,
+		not soundboard_name == global_name,
+		not soundboard_name == fallback_name,
+		not soundboard_name == default_chat_sounds_name
+	]
+	
+	return _soundboards.has(soundboard_name) and not true in checks
 
 
 func has_default_chat_sound(chat_sound_name: String) -> bool:
