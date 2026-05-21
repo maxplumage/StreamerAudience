@@ -1,8 +1,8 @@
 extends Control
 class_name Seat
 
-const SEAT_PHONG_OCCUPIED_TEXTURE: Texture = preload("res://assets/seat/seat_rim_occupied.png")
-const SEAT_PHONG_VACANCY_TEXTURE: Texture = preload("res://assets/seat/seat_rim_vacancy.png")
+const SEAT_RIM_LIGHTING_OCCUPIED_TEXURE: Texture = preload("res://assets/seat/seat_rim_occupied.png")
+const SEAT_RIM_LIGHTING_VACANCY_TEXURE: Texture = preload("res://assets/seat/seat_rim_vacancy.png")
 
 var viewer: Viewer = null:
 	set = set_viewer
@@ -23,15 +23,22 @@ func _ready() -> void:
 
 
 func set_viewer(new_viewer: Viewer) -> void:
+	if viewer == new_viewer:
+		return
+	
+	if viewer:
+		viewer.tree_exiting.disconnect(_on_Viewer_tree_exiting)
+	
 	viewer = new_viewer
 	
 	if viewer:
-		seat_rim_lighting_sprite.texture = SEAT_PHONG_OCCUPIED_TEXTURE
+		seat_rim_lighting_sprite.texture = SEAT_RIM_LIGHTING_OCCUPIED_TEXURE
 		seat_initials_label.visible = true
 		seat_initials_label.text = ViewerDatabase.viewer_data_get_var(viewer.id, "seat_initials", "nil")
+		viewer.tree_exiting.connect(_on_Viewer_tree_exiting)
 		return
 	
-	seat_rim_lighting_sprite.texture = SEAT_PHONG_VACANCY_TEXTURE
+	seat_rim_lighting_sprite.texture = SEAT_RIM_LIGHTING_VACANCY_TEXURE
 	seat_initials_label.visible = false
 
 
@@ -51,3 +58,7 @@ func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: St
 			
 			ViewerDatabase.viewer_data_set_var(user_id, "seat_initials", input)
 			seat_initials_label.text = input
+
+
+func _on_Viewer_tree_exiting() -> void:
+	viewer = null
