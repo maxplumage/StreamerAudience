@@ -1,22 +1,25 @@
 extends Node2D
 class_name Viewer
 
+signal sleep_status_changed(new_status: bool)
+
 var id: int = -1:
 	set = set_id
-var pawn: Pawn = null: 
-	set = set_pawn
 
 var is_jailed: bool = false
+var is_sleeping: bool = false
 
 @onready var silence_timer: Timer = $SilenceTimer
 @onready var chat_cooldown_timer: Timer = $ChatCooldownTimer
-@onready var soundboard: AudioEmitter = $Soundboard
+@onready var sleep_timer: Timer = $SleepTimer
+@onready var soundboard: Soundboard = $Soundboard
 
 
 
 func _ready() -> void:
 	silence_timer.timeout.connect(_on_SilenceTimer_timeout)
 	chat_cooldown_timer.timeout.connect(_on_ChatCooldownTimer_timeout)
+	sleep_timer.timeout.connect(_on_SleepTimer_timeout)
 	StreamerBot.chat_message_sent.connect(_on_StreamerBot_chat_message_sent)
 	StreamerBot.reward_redeemed.connect(_on_StreamerBot_reward_redeemed)
 
@@ -42,11 +45,6 @@ func set_id(new_id: int) -> void:
 	soundboard.load_soundboard(ViewerDatabase.viewer_data_get_var(id, "soundboard", {is_default = true, name = ""}))
 
 
-func set_pawn(new_pawn: Pawn) -> void:
-	pawn = new_pawn
-	return
-
-
 
 func get_soundboard_vol() -> float:
 	return soundboard.get_linear_speaking_vol()
@@ -56,6 +54,10 @@ func is_speaking() -> bool:
 	return soundboard.is_playing()
 
 
+func is_silenced() -> bool:
+	return not silence_timer.is_stopped()
+
+
 
 func _on_SilenceTimer_timeout() -> void:
 	is_jailed = false
@@ -63,6 +65,11 @@ func _on_SilenceTimer_timeout() -> void:
 
 func _on_ChatCooldownTimer_timeout() -> void:
 	ViewerDatabase.viewer_data_increment_var(id, "chat_frequency", -0.25)
+
+
+func _on_SleepTimer_timeout() -> void:
+	is_sleeping = true
+	sleep_status_changed.emit(is_sleeping)
 
 
 func _on_StreamerBot_chat_message_sent(user_name: String, user_id: int, message: String, is_first_words: bool) -> void:
@@ -78,6 +85,7 @@ func _on_StreamerBot_chat_message_sent(user_name: String, user_id: int, message:
 	
 	speak("chat")
 	ViewerDatabase.viewer_data_increment_var(user_id, "chat_frequency", 1.0)
+	is_sleeping = false
 
 
 func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: String, input: String) -> void:
@@ -86,9 +94,9 @@ func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: St
 	
 	match reward:
 		"Change Chat Sound":
-			var soundboard: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
+			var soundboard_dict: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
 			
-			if not soundboard.is_default:
+			if not soundboard_dict.is_default:
 				StreamerBot.refund_reward("you cannot use a custom chat sound with a custom soundboard.")
 				return
 			
@@ -96,17 +104,25 @@ func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: St
 				StreamerBot.refund_reward("chat sound ", input, " not found.")
 				return
 			
-			soundboard.name = input
-			ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard)
+			soundboard_dict.name = input
+			ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard_dict)
+			soundboard.load_soundboard(soundboard_dict)
+			
 		"Change Soundboard":
-			var soundboard: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
+			var soundboard_dict: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
 			
 			if not SoundboardLoader.has_soundboard(input):
 				StreamerBot.refund_reward(str("soundboard ", input, " not found."))
 				return
 			
-			soundboard.name = input
+			if input.matchn("default"):
+				soundboard_dict.is_default = true
+				soundboard_dict.name = SoundboardLoader.get_rand_new_viewer_chat_sound()
+			else:
+				soundboard_dict.name = input
+			
 			ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard)
+			soundboard.load_soundboard(soundboard_dict)
 		_ when not reward.begins_with("Change") and not reward == "Silence Viewer" and not reward == "Send Viewer to Jail":
 			if not silence_timer.is_stopped():
 				StreamerBot.refund_reward(str("you are silenced for ", 
@@ -115,3 +131,5 @@ func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: St
 			
 			speak(reward.to_lower())
 			ViewerDatabase.viewer_data_increment_var(id, "chat_frequency", 2.0)
+	
+	is_sleeping = false
