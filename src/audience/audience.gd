@@ -55,12 +55,12 @@ func seat_viewer(viewer: Viewer, row: int = -1, seat: int = -1) -> void:
 	
 	if row == -1 or seat == -1:
 		var available_seats: Dictionary[int, Array] = get_available_seats()
-		var rand_row: int = randi_range(0, available_seats.size() - 1)
-		var rand_seat: int = randi_range(0, available_seats[rand_row].size() - 1)
-		seat_success = get_child(rand_row).seat_viewer(viewer, rand_seat)
+		row = randi_range(0, available_seats.size() - 1)
+		seat = randi_range(0, available_seats[row].size() - 1)
+		seat_success = get_child(row).seat_viewer(viewer, seat)
 		
 		if seat_success:
-			_seats[rand_row][rand_seat] = viewer
+			_seats[row][seat] = viewer
 	else:
 		seat_success = get_child(row).seat_viewer(viewer, seat)
 		
