@@ -4,12 +4,13 @@ signal chat_message_sent(user_name: String, id: int, message: String, is_first_w
 signal reward_redeemed(user_name: String, id: int, reward_name: String, prompt: String)
 signal viewer_subbed(user_name: String, id: int, tier: int, months: int)
 signal viewer_followed(user_name: String, id: int)
-signal viewer_tipped(user_name: String, id: int, amount: float)
+signal viewer_donated(from: String, amount: float, currency: String)
 signal present_viewers_updated(viewer_list: Array)
 
 var websocket_url: String = "ws://127.0.0.1:8080/"
 var message_to_send: String = ""
 
+var _bot_list: PackedInt32Array = [431199284, 402337290]
 var _subscribed_events: Dictionary[String, Array] = {
 	twitch = [
 		"ChatMessage",
@@ -25,6 +26,7 @@ var _subscribed_events: Dictionary[String, Array] = {
 var _present_viewers: Dictionary = {}
 var _last_redemption_data: Dictionary = {}
 var _client: WebSocketClient = WebSocketClient.new()
+var _reconnect_timer: Timer = Timer.new()
 
 
 
@@ -34,12 +36,20 @@ func _init() -> void:
 	_client.message_received.connect(_on_message_recieved)
 
 
+func _enter_tree() -> void:
+	_reconnect_timer.wait_time = 1.0
+	_reconnect_timer.one_shot = true
+	_reconnect_timer.timeout.connect(_on_ReconnectTimer_timeout)
+	add_child(_reconnect_timer)
+
+
 func _ready():
-	print("Looking for Streamerbot server...")
+	print("StreamerBot: Looking for Streamerbot server...")
 	var error = _client.connect_to_url(websocket_url)
 	
 	if error != OK:
-		print("Error connecting to : %s" % [websocket_url])
+		print("StreamerBot: Error connecting to ", websocket_url, ", retrying connection...")
+		_reconnect_timer.start()
 
 
 func  _process(delta):
@@ -55,6 +65,20 @@ func _subscribe_to_events() -> void:
 	}
 	
 	_client.send(JSON.stringify(data_to_send))
+
+
+func _is_bot(id: int) -> bool:
+	return id in _bot_list
+
+
+func _get_user_id_from_data(event_data: Dictionary) -> int:
+	if event_data.has("user"):
+		return int(event_data["user"].id)
+	
+	if event_data.has("user_id"):
+		return int(event_data["user_id"])
+	
+	return -1
 
 
 
@@ -95,7 +119,10 @@ func bot_say(...message) -> void:
 
 func _on_websocket_client_close():
 	var ws = _client.get_socket()
-	print("Client disconnected with code: %s, reason %s" %[ws.get_close_code(),ws.get_close_reason()])
+	print("Client disconnected with code: ",ws.get_close_code(), " reason ", ws.get_close_reason(), 
+			". Retrying connection...")
+	
+	_reconnect_timer.start()
 
 
 func _on_websocket_client_connected():
@@ -109,6 +136,9 @@ func _on_message_recieved(message):
 	if parsed.has("data"):
 		var event_data: Dictionary = parsed["data"]
 		var sorted_data: Dictionary = {}
+		
+		if _is_bot(_get_user_id_from_data(event_data)):
+			return
 		
 		match parsed["event"].type:
 			"ChatMessage":
@@ -180,15 +210,42 @@ func _on_message_recieved(message):
 						" for ", sorted_data.duration, " months!")
 			"Custom":
 				var custom_event: String = event_data["event"]
+				var args: Dictionary = JSON.parse_string(event_data["args"])
 				
 				match custom_event:
 					"PresentViewers":
-						var parsed_dict: Dictionary = JSON.parse_string(event_data["users"])
 						_present_viewers.clear()
 						
-						for i in parsed_dict:
-							_present_viewers[int(i)] = parsed_dict[i]
+						for i in args:
+							if _is_bot(int(i)):
+								continue
+							
+							_present_viewers[int(i)] = args[i]
 						
 						present_viewers_updated.emit(_present_viewers)
+					"Donation":
+						sorted_data.from = args["from"]
+						sorted_data.amount = float(args["amount"])
+						sorted_data.currency = args["currency"]
+						
+						viewer_donated.emit(
+							sorted_data.from, 
+							sorted_data.amount, 
+							sorted_data.currency
+						)
+						
+						print("Received ", sorted_data.amount, " ", sorted_data.currency, 
+							" donation from ", sorted_data.from, "!")
 	
 	#print("Got message: %s" % parsed)
+
+
+func _on_ReconnectTimer_timeout() -> void:
+	var success: int = _client.connect_to_url(websocket_url)
+	
+	if success:
+		print("StreamerBot: successfully reconnected to StreamerBot server.")
+		return
+	
+	print("StreamerBot: failed to reconnect to server, retrying connection...")
+	_reconnect_timer.start()
