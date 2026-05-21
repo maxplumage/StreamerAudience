@@ -1,4 +1,5 @@
 extends AudioEmitter
+class_name Soundboard
 
 var _audio_bus_idx: int = -1
 var _is_audio_bus_update_queued: bool = false
@@ -49,7 +50,7 @@ func load_soundboard(soundboard_dict: Dictionary) -> void:
 	_is_getting_sounds_from_soundboard = true
 	
 	if soundboard_dict.is_default:
-		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds(SoundboardLoader.fallback_name)
+		soundboard_sounds = await SoundboardLoader.get_soundboard_sounds("default")
 		soundboard_sounds.chat = await SoundboardLoader.get_default_chat_sounds(soundboard_dict.name)
 		
 		if soundboard_sounds.chat.is_empty():
@@ -64,8 +65,7 @@ func load_soundboard(soundboard_dict: Dictionary) -> void:
 	sound_bank = SoundBank.new()
 	
 	for category in soundboard_sounds:
-		if not sound_bank.get_category(category):
-			sound_bank.add_category(category)
+		sound_bank.add_category(category)
 		
 		for sound in soundboard_sounds[category]:
 			sound_bank.add_sound_to_category(category, sound)
