@@ -109,6 +109,20 @@ func get_available_seats() -> Dictionary:
 	return available_seats
 
 
+func get_pawn_in_seat(row: int, seat: int) -> Pawn:
+	if not row in range(0, get_child_count()):
+		return null
+	
+	return get_child(row).get_pawn_in_seat(seat)
+
+
+func get_seat_at_index(row: int, seat: int) -> Seat:
+	if not row in range(0, get_child_count()):
+		return null
+	
+	return get_child(row).get_seat_at_index(seat)
+
+
 func get_viewer_seat_index(viewer: Viewer) -> Array[int]:
 	for row in _seats:
 		for seat in _seats[row].size():
