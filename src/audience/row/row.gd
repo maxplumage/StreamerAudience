@@ -24,7 +24,7 @@ func seat_viewer(viewer: Viewer, seat_idx: int) -> bool:
 	if is_seat_occupied(seat_idx):
 		return false
 	
-	var seat: Seat = get_seat_at_idx(seat_idx)
+	var seat: Seat = get_seat_at_index(seat_idx)
 	var pawn: Pawn = get_pawn_in_seat(seat_idx)
 	
 	pawn.viewer = viewer
@@ -41,7 +41,7 @@ func eject_viewer(viewer: Viewer) -> bool:
 		if seated_viewer:
 			if seated_viewer == viewer:
 				var pawn: Pawn = get_pawn_in_seat(i)
-				var seat: Seat = get_seat_at_idx(i)
+				var seat: Seat = get_seat_at_index(i)
 				
 				pawn.set_viewer(null)
 				seat.viewer = null
@@ -63,14 +63,14 @@ func set_seats(amount : int) -> void:
 			pawns_container.add_child(new_pawn)
 	elif amount < seats:
 		for i in seats - amount:
-			get_seat_at_idx(i).queue_free()
+			get_seat_at_index(i).queue_free()
 			get_pawn_in_seat(i).queue_free()
 	
 	seats = amount
 
 
 
-func get_seat_at_idx(idx: int) -> Seat:
+func get_seat_at_index(idx: int) -> Seat:
 	return seats_container.get_child(idx)
 
 
