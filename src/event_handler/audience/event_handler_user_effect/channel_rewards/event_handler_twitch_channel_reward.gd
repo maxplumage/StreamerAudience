@@ -23,5 +23,6 @@ func _notification(what: int) -> void:
 	
 	if what == NOTIFICATION_EVENT_FINISHED:
 		if is_success():
+			StreamerBot.do_action("c7c448a5-48cd-4848-9045-5ea485267542", redemption_data)
 			print(get_message_user_name(), "[", get_message_user_name(), 
 					"] has redeemed ", title, " with input ", input)
