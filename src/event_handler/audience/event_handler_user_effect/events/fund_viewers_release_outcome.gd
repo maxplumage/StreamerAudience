@@ -11,10 +11,17 @@ func _notification(what: int) -> void:
 			event_set_status(false)
 			return
 		
-		var jailed_viewer: String = title.lstrip("Should ").rstrip(" be freed from jail?")
+		var jailed_viewer: Viewer = get_viewer(
+					title.lstrip("Should ").rstrip(" be freed from jail?")
+		)
+		
 		var outcomes: Array = data_get("data:outcomes")
 		var winner: Outcome = Outcome.UNDETERMINED
 		var reason: WinReason = WinReason.UNDETERMINED
+		outcomes[0].channel_points = 100
+		outcomes[1].channel_points = 100
+		outcomes[0].users = 10
+		outcomes[1].users = 5
 		
 		if outcomes[0].channel_points > outcomes[1].channel_points:
 			winner = Outcome.YES
@@ -29,18 +36,19 @@ func _notification(what: int) -> void:
 			winner = Outcome.NO
 			reason = WinReason.USERS
 		
-		var outcome_text: String = ""
-		
 		if winner == Outcome.YES and reason == WinReason.POINTS:
-			StreamerBot.bot_say("Fund successful! ", jailed_viewer, " has been released from custody!")
+			StreamerBot.bot_say("Fund successful! ", jailed_viewer.get_user_name(), " has been released from custody!")
 		elif winner == Outcome.NO and reason == WinReason.POINTS:
-			StreamerBot.bot_say("Fund failed. ", jailed_viewer, " shall remain in custody.")
+			StreamerBot.bot_say("Fund failed. ", jailed_viewer.get_user_name(), " shall remain in custody.")
 		elif winner == Outcome.YES and reason == WinReason.USERS:
 			StreamerBot.bot_say("Funds were tied, but more viewers demanded freedom! ",
-					jailed_viewer, " has been released from custody!")
+					jailed_viewer.get_user_name(), " has been released from custody!")
 		elif winner == Outcome.NO and reason == WinReason.USERS: 
 			StreamerBot.bot_say("Fund were tied, but more viewers demanded justice. ", 
-					jailed_viewer, " shall remain in custody.")
+					jailed_viewer.get_user_name(), " shall remain in custody.")
+		
+		if winner == Outcome.YES:
+			jailed_viewer.unsilence()
 		
 		StreamerBot.do_action("0c6c8882-0fdd-45fc-b1b6-a658cc3fed46", {WinningOutcome = winner})
 		event_set_status(true)
