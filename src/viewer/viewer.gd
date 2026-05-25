@@ -45,6 +45,11 @@ func silence(seconds: float) -> void:
 	silence_timer.start(silence_timer.wait_time + seconds)
 
 
+func unsilence() -> void:
+	is_jailed = false
+	silence_timer.stop()
+
+
 func load_soundboard(soundboard_dict: Dictionary) -> void:
 	soundboard.load_soundboard(soundboard_dict)
 
