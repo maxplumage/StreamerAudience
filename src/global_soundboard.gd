@@ -39,7 +39,7 @@ func _ready() -> void:
 				if not _donation["range"].has(range_priority):
 					_donation["range"][range_priority] = {}
 				
-				# A dict in a dict in a dict. Pinacle of data management.
+				# An array in a dict in a dict in a dict. Pinacle of data management.
 				_donation["range"][range_priority][range_array] = category
 			"DonoStatic":
 				_donation["static"][split[1].split_floats(", ")] = category
