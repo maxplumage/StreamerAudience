@@ -14,7 +14,6 @@ var _breathing_cycle: float = 0.0
 
 
 func _ready() -> void:
-	StreamerBot.reward_redeemed.connect(_on_StreamerBot_reward_redeemed)
 	_breathing_cycle = randf_range(0, 15)
 	set_process(false)
 
@@ -64,32 +63,16 @@ func set_viewer(new_viewer: Viewer) -> void:
 	
 	if not viewer == null:
 		var pawn_color: Color = Color(ViewerDatabase.viewer_data_get_var(viewer.id, "pawn_color", "WHITE"))
-		pawn_body.color = pawn_color
-		pawn_head.color = pawn_color
+		set_color(pawn_color)
 		status_effects.visible = viewer.is_sleeping
 		viewer.sleep_status_changed.connect(_on_Viewer_sleep_status_changed)
 		viewer.tree_exiting.connect(_on_Viewer_tree_exiting)
 
 
+func set_color(color: Color) -> void:
+	pawn_body.color = color
+	pawn_head.color = color
 
-func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: String, input: String) -> void:
-	if not viewer:
-		return
-	
-	if not user_id == viewer.id:
-		return
-	
-	match reward:
-		"Change Pawn Color":
-			if Color.html_is_valid(input):
-				var html_color: Color = Color(input, 1.0)
-				
-				pawn_body.color = html_color
-				pawn_head.color = html_color
-				ViewerDatabase.viewer_data_set_var(viewer.id, "pawn_color", input)
-				return
-			
-			StreamerBot.refund_reward("not a valid HTML color code.")
 
 
 func _on_Viewer_tree_exiting() -> void:
