@@ -14,7 +14,6 @@ var viewer: Viewer = null:
 
 
 func _ready() -> void:
-	StreamerBot.reward_redeemed.connect(_on_StreamerBot_reward_redeemed)
 	seat_number_label.text = str(get_index() + 1)
 	
 	if get_index() + 1 < 10:
@@ -41,23 +40,6 @@ func set_viewer(new_viewer: Viewer) -> void:
 	seat_rim_lighting_sprite.texture = SEAT_RIM_LIGHTING_VACANCY_TEXURE
 	seat_initials_label.visible = false
 
-
-
-func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: String, input: String) -> void:
-	if not viewer:
-		return
-	
-	if not user_id == viewer.id:
-		return
-	
-	match reward:
-		"Change Seat Initials":
-			if not input.length() == 3:
-				StreamerBot.refund_reward("input must be three characters.")
-				return
-			
-			ViewerDatabase.viewer_data_set_var(user_id, "seat_initials", input)
-			seat_initials_label.text = input
 
 
 func _on_Viewer_tree_exiting() -> void:
