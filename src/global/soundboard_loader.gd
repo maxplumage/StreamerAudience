@@ -159,7 +159,9 @@ func _thread_load_sounds() -> void:
 				var ext when ext.matchn("mp3"):
 					loaded_sound = AudioStreamMP3.load_from_file(full_path)
 				var ext when ext.matchn("wav"):
-					loaded_sound = AudioStreamWAV.load_from_file(full_path)
+					loaded_sound = AudioStreamWAV.load_from_file(full_path, {
+						"edit/normalize": true
+					})
 				_:
 					print("SoundboardLoader[", OS.get_thread_caller_id(), "]: skipping over unsupported file %s." % [sound])
 					continue
