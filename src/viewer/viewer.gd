@@ -7,7 +7,8 @@ var id: int = -1:
 	set = set_id
 
 var is_jailed: bool = false
-var is_sleeping: bool = false
+var is_sleeping: bool = false: 
+	set = _set_is_sleeping
 
 @onready var silence_timer: Timer = $SilenceTimer
 @onready var chat_cooldown_timer: Timer = $ChatCooldownTimer
@@ -20,8 +21,16 @@ func _ready() -> void:
 	silence_timer.timeout.connect(_on_SilenceTimer_timeout)
 	chat_cooldown_timer.timeout.connect(_on_ChatCooldownTimer_timeout)
 	sleep_timer.timeout.connect(_on_SleepTimer_timeout)
-	StreamerBot.chat_message_sent.connect(_on_StreamerBot_chat_message_sent)
-	StreamerBot.reward_redeemed.connect(_on_StreamerBot_reward_redeemed)
+
+
+func _set_is_sleeping(value: bool) -> void:
+	is_sleeping = value
+	sleep_status_changed.emit(value)
+	
+	if not is_sleeping:
+		sleep_timer.start()
+	else:
+		sleep_timer.stop()
 
 
 
@@ -36,6 +45,10 @@ func silence(seconds: float) -> void:
 	silence_timer.start(silence_timer.wait_time + seconds)
 
 
+func load_soundboard(soundboard_dict: Dictionary) -> void:
+	soundboard.load_soundboard(soundboard_dict)
+
+
 
 func set_id(new_id: int) -> void:
 	if not is_node_ready():
@@ -44,6 +57,10 @@ func set_id(new_id: int) -> void:
 	id = new_id
 	soundboard.load_soundboard(ViewerDatabase.viewer_data_get_var(id, "soundboard", {is_default = true, name = ""}))
 
+
+
+func get_silenced_time_left() -> float:
+	return silence_timer.time_left
 
 
 func get_soundboard_vol() -> float:
@@ -69,67 +86,3 @@ func _on_ChatCooldownTimer_timeout() -> void:
 
 func _on_SleepTimer_timeout() -> void:
 	is_sleeping = true
-	sleep_status_changed.emit(is_sleeping)
-
-
-func _on_StreamerBot_chat_message_sent(user_name: String, user_id: int, message: String, is_first_words: bool) -> void:
-	if not user_id == id:
-		return
-	
-	if not silence_timer.is_stopped():
-		if is_jailed:
-			speak("silenced" if not is_jailed else "jailed")
-		
-		ViewerDatabase.viewer_data_increment_var(user_id, "chat_frequency", 0.5)
-		return
-	
-	speak("chat")
-	ViewerDatabase.viewer_data_increment_var(user_id, "chat_frequency", 1.0)
-	is_sleeping = false
-
-
-func _on_StreamerBot_reward_redeemed(user_name: String, user_id: int, reward: String, input: String) -> void:
-	if not user_id == id:
-		return
-	
-	match reward:
-		"Change Chat Sound":
-			var soundboard_dict: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
-			
-			if not soundboard_dict.is_default:
-				StreamerBot.refund_reward("you cannot use a custom chat sound with a custom soundboard.")
-				return
-			
-			if not SoundboardLoader.has_default_chat_sound(input):
-				StreamerBot.refund_reward("chat sound ", input, " not found.")
-				return
-			
-			soundboard_dict.name = input
-			ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard_dict)
-			soundboard.load_soundboard(soundboard_dict)
-			
-		"Change Soundboard":
-			var soundboard_dict: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
-			
-			if not SoundboardLoader.has_soundboard(input):
-				StreamerBot.refund_reward(str("soundboard ", input, " not found."))
-				return
-			
-			if input.matchn("default"):
-				soundboard_dict.is_default = true
-				soundboard_dict.name = SoundboardLoader.get_rand_new_viewer_chat_sound()
-			else:
-				soundboard_dict.name = input
-			
-			ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard)
-			soundboard.load_soundboard(soundboard_dict)
-		_ when not reward.begins_with("Change") and not reward == "Silence Viewer" and not reward == "Send Viewer to Jail":
-			if not silence_timer.is_stopped():
-				StreamerBot.refund_reward(str("you are silenced for ", 
-							int(silence_timer.time_left), " seconds!"))
-				return
-			
-			speak(reward.to_lower())
-			ViewerDatabase.viewer_data_increment_var(id, "chat_frequency", 2.0)
-	
-	is_sleeping = false
