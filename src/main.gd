@@ -6,20 +6,36 @@ const ViewerScene: PackedScene = preload("uid://dfbl2f24x38c8")
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var viewers: Node = $Viewers
 @onready var global_soundboard: AudioEmitter = $GlobalSoundboard
+@onready var streamer_bot: StreamerBot = $StreamerBot
 
 
 
 func _ready() -> void:
-	StreamerBot.event_received.connect(_on_StreamerBot_event_received)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	streamer_bot.event_received.connect(_on_StreamerBot_event_received)
+	streamer_bot.streamer_bot_id = "StreamerAudience"
+	streamer_bot.subscribe_to_event("Twitch", "RewardRedemption", null, "data:reward:title")
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://w1fti5itnb4c"),
+				["Cheer", "Jeer", "Complement", "Insult", "Scream", "WHAT?!", 
+				"Words of Wisdom", "Words of Insanity", "Random Sound Effect"]
+	)
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cxxfilq2vk4od"), ["Change Chat Sound"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://clrg6pcm4ohaj"), ["Change Pawn Color"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://dx51off52ctnx"), ["Change Soundboard"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cxxfilq2vk4od"), ["Change Default Chat Sound"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cihn6fd0sacwj"), ["Change Seat"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cifpcgjo0wrjh"), ["Change Seat Initials"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://dk3b1sbmtd2i5"), ["Steal Seat"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://w2ipnh5fidr2"), ["Send Viewer to Jail"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cyv4rmlm82qvr"), ["Silence Viewer"])
+	streamer_bot.add_sub_event("Twitch", "RewardRedemption", preload("uid://cdoa64g4syswc"), ["Fund Jailed Viewer's Release"])
 	
-	var test: Viewer = ViewerScene.instantiate()
-	test.id = 1
-	test.name = "bitch[8675309]"
-	viewers.add_child(test)
-	test.silence(999)
-	audience.seat_viewer(test, 0, 15)
+	streamer_bot.subscribe_to_event("Twitch", "ChatMessage", preload("uid://e1i8yokjrwlv"))
+	streamer_bot.subscribe_to_event("Twitch", "Follow", preload("uid://dfbqdd62ci8f3"))
+	streamer_bot.subscribe_to_event("Twitch", "Sub", preload("uid://bs8ekyfqgwmsj"))
+	streamer_bot.subscribe_to_event("Twitch", "PredictionLocked", preload("uid://dukffwmxuefc0"))
+	streamer_bot.subscribe_to_event("General", "Donation", preload("uid://cctf3gewubdab"))
+	streamer_bot.subscribe_to_event("General", "PresentViewers", preload("uid://bcsc37apntcmu"))
+
 
 
 func handle_viewer(id: int, user_name: String) -> Viewer:
