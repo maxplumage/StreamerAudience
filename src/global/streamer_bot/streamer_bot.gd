@@ -1,77 +1,96 @@
 extends Node
+class_name StreamerBot
 
-signal chat_message_sent(user_name: String, id: int, message: String, is_first_words: bool)
-signal reward_redeemed(user_name: String, id: int, reward_name: String, prompt: String)
-signal viewer_subbed(user_name: String, id: int, tier: int, months: int)
-signal viewer_followed(user_name: String, id: int)
-signal viewer_donated(from: String, amount: float, currency: String)
-signal present_viewers_updated(viewer_list: Array)
 signal event_received(event: EventHandler)
 
-var websocket_url: String = "ws://127.0.0.1:8080/"
-var message_to_send: String = ""
+static var streamer_bot_id_global: String = "StreamerSuite"
+static var websocket_url: String = "ws://127.0.0.1:8080/"
+static var is_prediction_in_progress: bool = false
+static var bot_list: PackedInt32Array = [431199284, 402337290]
 
-var _bot_list: PackedInt32Array = [431199284, 402337290]
+static var _streamer_bot_instances: Array[StreamerBot] = []
+static var _global_client: WebSocketClient = WebSocketClient.new()
+static var _global_manager: StreamerBot = null
+static var _global_events: Dictionary[String, Array] = {}
+static var _is_global_initialized: bool = false
+static var _global_events_subscribed: bool = false
+static var _global_attempting_reconnect: bool = false
+
+var streamer_bot_id: String = "undefined"
+
 var _subscribed_events: Dictionary[String, Dictionary] = {}
-var _present_viewers: Dictionary = {}
 var _client: WebSocketClient = WebSocketClient.new()
-var _reconnect_timer: Timer = Timer.new()
+var _attempting_reconnect: bool = false
+
+
+
+static func _static_init() -> void: 
+	_global_events.twitch = ["PredictionCreated", "PredictionCompleted"]
 
 
 
 func _init() -> void:
-	_client.connected_to_server.connect(_on_websocket_client_connected)
-	_client.connection_closed.connect(_on_websocket_client_close)
-	_client.message_received.connect(_on_message_recieved)
-	subscribe_to_event("Twitch", "RewardRedemption", null, "data:reward:title")
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://w1fti5itnb4c"),
-				["Cheer", "Jeer", "Complement", "Insult", "Scream", "WHAT?!", 
-				"Words of Wisdom", "Words of Insanity", "Random Sound Effect"]
-	)
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cxxfilq2vk4od"), ["Change Chat Sound"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://clrg6pcm4ohaj"), ["Change Pawn Color"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://dx51off52ctnx"), ["Change Soundboard"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cxxfilq2vk4od"), ["Change Default Chat Sound"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cihn6fd0sacwj"), ["Change Seat"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cifpcgjo0wrjh"), ["Change Seat Initials"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://dk3b1sbmtd2i5"), ["Steal Seat"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://w2ipnh5fidr2"), ["Send Viewer to Jail"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cyv4rmlm82qvr"), ["Silence Viewer"])
-	add_sub_event("Twitch", "RewardRedemption", preload("uid://cdoa64g4syswc"), ["Fund Jailed Viewer's Release"])
-	
-	subscribe_to_event("Twitch", "ChatMessage", preload("uid://e1i8yokjrwlv"))
-	subscribe_to_event("Twitch", "Follow", preload("uid://dfbqdd62ci8f3"))
-	subscribe_to_event("Twitch", "Sub", preload("uid://bs8ekyfqgwmsj"))
-	subscribe_to_event("Twitch", "PredictionLocked", preload("uid://dukffwmxuefc0"))
-	subscribe_to_event("General", "Donation", preload("uid://cctf3gewubdab"))
-	subscribe_to_event("General", "PresentViewers", preload("uid://bcsc37apntcmu"))
+	_streamer_bot_instances.append(self)
+	_client.connected_to_server.connect(_on_local_client_connected_to_server)
+	_client.connection_closed.connect(_on_local_client_connection_closed)
+	_client.message_received.connect(_on_local_client_message_received)
 
-
-
-func _enter_tree() -> void:
-	_reconnect_timer.wait_time = 1.0
-	_reconnect_timer.one_shot = true
-	_reconnect_timer.timeout.connect(_on_ReconnectTimer_timeout)
-	add_child(_reconnect_timer)
 
 
 func _ready():
+	if not _is_global_initialized:
+		_set_global_manager(self)
+		_is_global_initialized = true
+	
 	print("StreamerBot: Looking for Streamerbot server...")
 	var error = _client.connect_to_url(websocket_url)
 	
 	if error != OK:
 		print("StreamerBot: Error connecting to ", websocket_url, ", retrying connection...")
-		_reconnect_timer.start()
+		attempt_reconnect()
 
 
-func  _process(delta):
+func _exit_tree() -> void:
+	_streamer_bot_instances.erase(self)
+	
+	if _global_manager == self:
+		_global_manager = _streamer_bot_instances.front()
+
+
+func  _process(delta: float) -> void:
 	_client.poll()
+	
+	if _global_manager == self:
+		_global_client.poll()
 
 
 
 func _is_bot(id: int) -> bool:
-	return id in _bot_list
+	return id in bot_list
 
+
+func _set_global_manager(streamer_bot_instance: StreamerBot) -> void:
+	if streamer_bot_instance:
+		_global_client.connected_to_server.disconnect(streamer_bot_instance._on_global_client_connected_to_server)
+		_global_client.connection_closed.disconnect(streamer_bot_instance._on_global_client_connection_closed)
+		_global_client.message_received.disconnect(streamer_bot_instance._on_global_client_message_received)
+	
+	_global_manager = streamer_bot_instance
+	
+	if streamer_bot_instance:
+		_global_client.connected_to_server.connect(streamer_bot_instance._on_global_client_connected_to_server)
+		_global_client.connection_closed.connect(streamer_bot_instance._on_global_client_connection_closed)
+		_global_client.message_received.connect(streamer_bot_instance._on_global_client_message_received)
+		
+		if _global_client.last_state == WebSocketPeer.STATE_CLOSED:
+			attempt_reconnect(true)
+	else:
+		_global_client.close()
+		_is_global_initialized = false
+
+
+func _get_streamer_bot_name_global() -> String:
+	return str(streamer_bot_id_global, ":global")
 
 
 func _get_user_name_from_data(parsed_data: Dictionary) -> String:
@@ -108,7 +127,7 @@ func refund_reward(redemption_data: Dictionary, ...rejection_reason) -> void:
 			redemption_data.userName, "[", redemption_data.userId,"] with input",
 					redemption_data.rawInput, ". Reason: ", rejection_reason
 	)
-	StreamerBot.bot_say("Sorry ", redemption_data.userName, ", your reward redemption 
+	bot_say("Sorry ", redemption_data.userName, ", your reward redemption 
 			was rejected for the following: ", "".join(rejection_reason)
 	)
 
@@ -124,7 +143,7 @@ func do_action(action_id: String, args: Dictionary = {}) -> void:
 			id = action_id,
 		},
 		args = args,
-		id = "godot:req:21015"
+		id = get_streamer_bot_name()
 	}
 	_client.send(JSON.stringify(dict))
 
@@ -158,36 +177,72 @@ func subscribe_to_event(source: String, event: String, event_handler_script: GDS
 	if not is_subscribed:
 		var subscribe_request: Dictionary = {
 			"request": "Subscribe",
-			"id": "godot",
+			"id": get_streamer_bot_name(),
 			"events": {source : [event]}
 		}
 		
 		if source.matchn("General"):
 			subscribe_request.events = {source: ["Custom"]}
 		
-		if _client.last_state == WebSocketPeer.STATE_CLOSED:
+		var connection_checks: Array[bool] = [
+			_client.last_state == WebSocketPeer.STATE_CLOSED,
+			_client.last_state == WebSocketPeer.STATE_CONNECTING
+		]
+		
+		if true in connection_checks:
 			await _client.connected_to_server
 		
 		_client.send(JSON.stringify(subscribe_request))
 
 
+func attempt_reconnect(global: bool = false) -> void:
+	if global:
+		if _global_attempting_reconnect:
+			return
+	elif _attempting_reconnect:
+		return
+	
+	var client: WebSocketClient = _client if not global else _global_client
+	
+	if client.last_state == WebSocketPeer.STATE_OPEN:
+		return
+	
+	if global:
+		_global_attempting_reconnect = true
+	else:
+		_attempting_reconnect = true
+	
+	while client.last_state == WebSocketPeer.STATE_CLOSED:
+		client.connect_to_url(websocket_url)
+		await get_tree().create_timer(1.0).timeout
+	
+	if global:
+		_global_attempting_reconnect = false
+	else:
+		_attempting_reconnect = false
 
-func _on_websocket_client_close():
+
+func get_streamer_bot_name() -> String:
+	return str(streamer_bot_id_global, ":", streamer_bot_id) 
+
+
+
+func _on_local_client_connection_closed():
 	var ws = _client.get_socket()
-	print("Client disconnected with code: ",ws.get_close_code(), " reason ", ws.get_close_reason(), 
+	print(get_streamer_bot_name(), ": disconnected with code ",ws.get_close_code(), " reason ", ws.get_close_reason(), 
 			". Retrying connection...")
 	
-	_reconnect_timer.start()
+	attempt_reconnect()
 
 
-func _on_websocket_client_connected():
+func _on_local_client_connected_to_server():
 	print("Client connected to server...")
 
 
 
-func _on_message_recieved(message: String) -> void:
+func _on_local_client_message_received(message: String) -> void:
 	var parsed = JSON.parse_string(message)
-	#print(message)
+	print(message)
 	
 	if not parsed.has("data"):
 		return
@@ -235,13 +290,13 @@ func _on_message_recieved(message: String) -> void:
 		for i in event_dict.sub_events:
 			for event in i:
 				if event.matchn(type):
-					event_handler = event_dict.sub_events[i].new(parsed)
+					event_handler = event_dict.sub_events[i].new(parsed, self)
 					break
 			
 			if event_handler:
 				break
 	elif not event_dict.event_handler_script == null:
-		event_handler = event_dict.event_handler_script.new(parsed)
+		event_handler = event_dict.event_handler_script.new(parsed, self)
 	
 	if not event_handler:
 		return
@@ -249,12 +304,36 @@ func _on_message_recieved(message: String) -> void:
 	event_received.emit(event_handler)
 
 
-func _on_ReconnectTimer_timeout() -> void:
-	var success: int = _client.connect_to_url(websocket_url)
+func _on_global_client_connection_closed() -> void:
+	var ws = _global_client.get_socket()
+	print(_get_streamer_bot_name_global(), ": disconnected with code ",ws.get_close_code(), " reason ", ws.get_close_reason(), 
+			". Retrying connection...")
+	attempt_reconnect(true)
+
+
+func _on_global_client_connected_to_server() -> void:
+	if not _global_events_subscribed:
+		var subscription_data: Dictionary = {
+			"request": "Subscribe",
+			"id": _get_streamer_bot_name_global(),
+			"events": _global_events
+		}
+		
+		_global_client.send(JSON.stringify(subscription_data))
+		_global_events_subscribed = true
 	
-	if success:
-		print("StreamerBot: successfully reconnected to StreamerBot server.")
+	print(_get_streamer_bot_name_global(), ": successfully connect to StreamerBot.")
+
+
+func _on_global_client_message_received(message: String) -> void:
+	var parsed: Dictionary = JSON.parse_string(message)
+	print(message)
+	
+	if not parsed.has("data"):
 		return
 	
-	print("StreamerBot: failed to reconnect to server, retrying connection...")
-	_reconnect_timer.start()
+	match parsed["event"].type:
+		"PredictionCreated":
+			is_prediction_in_progress = true
+		"PredictionCompleted":
+			is_prediction_in_progress = false
