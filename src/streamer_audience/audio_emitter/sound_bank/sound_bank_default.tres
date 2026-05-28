@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SoundBank" format=3 uid="uid://ci6x4npqmnjyl"]
 
-[ext_resource type="Script" uid="uid://bwflbdvlrqoq0" path="res://src/audio_emitter/sound_bank/sound_bank.gd" id="1_872wk"]
-[ext_resource type="Script" uid="uid://d3xyrkmu0tlvb" path="res://src/audio_emitter/sound_bank/sound_bank_category/sound_bank_category.gd" id="1_l4qb2"]
+[ext_resource type="Script" uid="uid://bwflbdvlrqoq0" path="res://src/streamer_audience/audio_emitter/sound_bank/sound_bank.gd" id="1_872wk"]
+[ext_resource type="Script" uid="uid://d3xyrkmu0tlvb" path="res://src/streamer_audience/audio_emitter/sound_bank/sound_bank_category/sound_bank_category.gd" id="1_l4qb2"]
 
 [resource]
 script = ExtResource("1_872wk")

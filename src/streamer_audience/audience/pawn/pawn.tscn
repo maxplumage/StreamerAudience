@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dayr26458xdfk"]
 
-[ext_resource type="Script" uid="uid://hb6yjbhwcg58" path="res://src/audience/pawn/pawn.gd" id="1_tr7uh"]
+[ext_resource type="Script" uid="uid://hb6yjbhwcg58" path="res://src/streamer_audience/audience/pawn/pawn.gd" id="1_tr7uh"]
 [ext_resource type="Texture2D" uid="uid://di06h5d2kvq2a" path="res://assets/pawn/pawn_head.png" id="2_18umi"]
-[ext_resource type="Script" uid="uid://xhtcxx4oecie" path="res://src/audience/pawn/pawn_part.gd" id="2_raayl"]
+[ext_resource type="Script" uid="uid://xhtcxx4oecie" path="res://src/streamer_audience/audience/pawn/pawn_part.gd" id="2_raayl"]
 [ext_resource type="Texture2D" uid="uid://dprlvc3ha8pvx" path="res://assets/pawn/pawn_head_rim.png" id="4_fgjt4"]
 [ext_resource type="Texture2D" uid="uid://dm3q88y0my2pi" path="res://assets/pawn/pawn_body.png" id="4_obidy"]
 [ext_resource type="Texture2D" uid="uid://briyjioyrl4lx" path="res://assets/pawn/pawn_head_base_light.png" id="5_5nxiu"]

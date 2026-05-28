@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dfbl2f24x38c8"]
 
-[ext_resource type="Script" uid="uid://cr3wsblg8oxoi" path="res://src/viewer/viewer.gd" id="1_v8mh0"]
-[ext_resource type="Script" uid="uid://brs3e7lrg78yy" path="res://src/viewer/soundboard.gd" id="2_sac0t"]
-[ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/audio_emitter/sound_bank/sound_bank_default.tres" id="3_1xhjt"]
+[ext_resource type="Script" uid="uid://cr3wsblg8oxoi" path="res://src/streamer_audience/viewer/viewer.gd" id="1_v8mh0"]
+[ext_resource type="Script" uid="uid://brs3e7lrg78yy" path="res://src/streamer_audience/viewer/soundboard.gd" id="2_sac0t"]
+[ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/streamer_audience/audio_emitter/sound_bank/sound_bank_default.tres" id="3_1xhjt"]
 
 [node name="Viewer" type="Node2D" unique_id=1808926306]
 script = ExtResource("1_v8mh0")
