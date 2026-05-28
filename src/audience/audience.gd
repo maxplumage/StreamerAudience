@@ -61,11 +61,13 @@ func seat_viewer(viewer: Viewer, row: int = -1, seat: int = -1) -> void:
 		
 		if seat_success:
 			_seats[row][seat] = viewer
+			set_viewer_soundboard_panning(viewer, seat)
 	else:
 		seat_success = get_child(row).seat_viewer(viewer, seat)
 		
 		if seat_success:
 			_seats[row][seat] = viewer
+			set_viewer_soundboard_panning(viewer, seat)
 	
 	if not seat_success:
 		print("Audience: could not seat viewer ", viewer.name, " in row ", row, 
@@ -79,6 +81,7 @@ func eject_viewer(row: int, seat: int) -> void:
 		return
 	
 	get_child(row).eject_viewer(viewer_in_seat)
+	viewer_in_seat.set_soundboard_panning(0.0)
 	_seats[row][seat] = null
 
 
@@ -93,6 +96,12 @@ func set_seats_per_row(amount: int) -> void:
 	_update_rows()
 
 
+func set_viewer_soundboard_panning(viewer: Viewer, seat: int) -> void:
+	if seat == seats_per_row - 1:
+		seat += 1
+	
+	var pan: float = -1.0 + ((float(seat) / float(seats_per_row)) * 2.0)
+	viewer.set_soundboard_panning(pan)
 
 func get_available_seats() -> Dictionary:
 	var available_seats: Dictionary[int, Array] = {}
