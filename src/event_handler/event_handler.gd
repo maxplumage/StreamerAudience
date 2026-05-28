@@ -6,14 +6,16 @@ const NOTIFICATION_EVENT_FINISHED: int = 11
 const NOTIFICATION_SETUP: int = 12
 
 var root: Node = null
+var streamer_bot: StreamerBot = null
 
 var _message_data: Dictionary = {}
 var _propagation_handle_event_status: Array[bool] = []
 
 
 
-func _init(data: Dictionary) -> void:
+func _init(data: Dictionary, streamer_bot_instance: StreamerBot) -> void:
 	_message_data = data
+	streamer_bot = streamer_bot_instance
 	_message_data.make_read_only()
 	notification(NOTIFICATION_SETUP)
 
