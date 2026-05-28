@@ -13,7 +13,6 @@ static var _global_client: WebSocketClient = WebSocketClient.new()
 static var _global_manager: StreamerBot = null
 static var _global_events: Dictionary[String, Array] = {}
 static var _is_global_initialized: bool = false
-static var _global_events_subscribed: bool = false
 static var _global_attempting_reconnect: bool = false
 
 var streamer_bot_id: String = "undefined"
@@ -69,18 +68,29 @@ func _is_bot(id: int) -> bool:
 	return id in bot_list
 
 
+func _is_ready_to_subscribe(global: bool = false) -> bool:
+	var client: WebSocketClient = _client if not global else _global_client
+	
+	var connection_checks: Array[bool] = [
+		client.last_state == WebSocketPeer.STATE_CLOSED,
+		client.last_state == WebSocketPeer.STATE_CONNECTING
+	]
+	
+	return not true in connection_checks
+
+
 func _set_global_manager(streamer_bot_instance: StreamerBot) -> void:
-	if streamer_bot_instance:
-		_global_client.connected_to_server.disconnect(streamer_bot_instance._on_global_client_connected_to_server)
-		_global_client.connection_closed.disconnect(streamer_bot_instance._on_global_client_connection_closed)
+	if _global_manager:
+		_global_client.connected_to_server.disconnect(_global_manager._on_global_client_connected_to_server)
+		_global_client.connection_closed.disconnect(_global_manager._on_global_client_connection_closed)
 		_global_client.message_received.disconnect(streamer_bot_instance._on_global_client_message_received)
 	
 	_global_manager = streamer_bot_instance
 	
 	if streamer_bot_instance:
-		_global_client.connected_to_server.connect(streamer_bot_instance._on_global_client_connected_to_server)
-		_global_client.connection_closed.connect(streamer_bot_instance._on_global_client_connection_closed)
-		_global_client.message_received.connect(streamer_bot_instance._on_global_client_message_received)
+		_global_client.connected_to_server.connect(_global_manager._on_global_client_connected_to_server)
+		_global_client.connection_closed.connect(_global_manager._on_global_client_connection_closed)
+		_global_client.message_received.connect(_global_manager._on_global_client_message_received)
 		
 		if _global_client.last_state == WebSocketPeer.STATE_CLOSED:
 			attempt_reconnect(true)
@@ -174,7 +184,7 @@ func subscribe_to_event(source: String, event: String, event_handler_script: GDS
 		"sub_events_data_index": sub_events_data_index
 	}
 	
-	if not is_subscribed:
+	if _is_ready_to_subscribe():
 		var subscribe_request: Dictionary = {
 			"request": "Subscribe",
 			"id": get_streamer_bot_name(),
@@ -183,14 +193,6 @@ func subscribe_to_event(source: String, event: String, event_handler_script: GDS
 		
 		if source.matchn("General"):
 			subscribe_request.events = {source: ["Custom"]}
-		
-		var connection_checks: Array[bool] = [
-			_client.last_state == WebSocketPeer.STATE_CLOSED,
-			_client.last_state == WebSocketPeer.STATE_CONNECTING
-		]
-		
-		if true in connection_checks:
-			await _client.connected_to_server
 		
 		_client.send(JSON.stringify(subscribe_request))
 
@@ -235,8 +237,29 @@ func _on_local_client_connection_closed():
 	attempt_reconnect()
 
 
-func _on_local_client_connected_to_server():
-	print("Client connected to server...")
+func _on_local_client_connected_to_server() -> void:
+	for source in _subscribed_events:
+		var subscribe_request: Dictionary = {
+			"request": "Subscribe",
+			"id": get_streamer_bot_name(),
+			"events": {source : _subscribed_events[source].keys()}
+		}
+		
+		if source.matchn("General"):
+			subscribe_request.events = {source: ["Custom"]}
+		
+		var connection_checks: Array[bool] = [
+			_client.last_state == WebSocketPeer.STATE_CLOSED,
+			_client.last_state == WebSocketPeer.STATE_CONNECTING
+		]
+		
+		if true in connection_checks:
+			await _client.connected_to_server
+		
+		_client.send(JSON.stringify(subscribe_request))
+	
+	print(get_streamer_bot_name(), ": successfully connect to StreamerBot.")
+
 
 
 
@@ -312,16 +335,13 @@ func _on_global_client_connection_closed() -> void:
 
 
 func _on_global_client_connected_to_server() -> void:
-	if not _global_events_subscribed:
-		var subscription_data: Dictionary = {
-			"request": "Subscribe",
-			"id": _get_streamer_bot_name_global(),
-			"events": _global_events
-		}
-		
-		_global_client.send(JSON.stringify(subscription_data))
-		_global_events_subscribed = true
+	var subscription_data: Dictionary = {
+		"request": "Subscribe",
+		"id": _get_streamer_bot_name_global(),
+		"events": _global_events
+	}
 	
+	_global_client.send(JSON.stringify(subscription_data))
 	print(_get_streamer_bot_name_global(), ": successfully connect to StreamerBot.")
 
 
