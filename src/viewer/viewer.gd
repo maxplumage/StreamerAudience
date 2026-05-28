@@ -38,7 +38,7 @@ func speak(from_category: String) -> void:
 	while soundboard.is_busy():
 		await get_tree().process_frame
 	
-	soundboard.play_sound(AudioEmitter.PlayerType.TWO_DIMEN, from_category, 0.0, global_position)
+	soundboard.play_sound(AudioEmitter.PlayerType.NORMAL, from_category, 0.0, global_position)
 
 
 func silence(seconds: float) -> void:
@@ -61,6 +61,10 @@ func set_id(new_id: int) -> void:
 	
 	id = new_id
 	soundboard.load_soundboard(ViewerDatabase.viewer_data_get_var(id, "soundboard", {is_default = true, name = ""}))
+
+
+func set_soundboard_panning(pan: float) -> void:
+	soundboard.panning = pan
 
 
 
