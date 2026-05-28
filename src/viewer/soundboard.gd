@@ -1,6 +1,9 @@
 extends AudioEmitter
 class_name Soundboard
 
+var panning: float = 0.0:
+	set = set_panning
+
 var _audio_bus_idx: int = -1
 var _is_audio_bus_update_queued: bool = false
 var _is_getting_sounds_from_soundboard: bool = false
@@ -18,6 +21,7 @@ func _ready() -> void:
 		AudioServer.add_bus_effect(_audio_bus_idx, AudioServer.get_bus_effect(template_idx, i))
 		AudioServer.set_bus_volume_db(_audio_bus_idx, AudioServer.get_bus_volume_db(template_idx))
 	
+	AudioServer.add_bus_effect(_audio_bus_idx, AudioEffectPanner.new())
 	update_audio_bus()
 
 
@@ -41,6 +45,7 @@ func update_audio_bus() -> void:
 	else:
 		audio_bus_name = "ViewerUnused"
 	
+	set_panning(panning)
 	audio_bus = audio_bus_name
 	_is_audio_bus_update_queued = false
 
@@ -71,6 +76,14 @@ func load_soundboard(soundboard_dict: Dictionary) -> void:
 			sound_bank.add_sound_to_category(category, sound)
 	
 	_is_getting_sounds_from_soundboard = false
+
+
+
+func set_panning(pan: float) -> void:
+	panning = pan
+	
+	var pan_effect: AudioEffectPanner = AudioServer.get_bus_effect(_audio_bus_idx, AudioServer.get_bus_effect_count(_audio_bus_idx) - 1)
+	pan_effect.pan = panning
 
 
 
