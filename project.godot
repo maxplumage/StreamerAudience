@@ -23,7 +23,6 @@ general/2d_panning_strength=2.0
 
 [autoload]
 
-StreamerBot="*uid://csxfijqpbycei"
 ViewerDatabase="*uid://bwq24tfbwfi80"
 SoundboardLoader="*uid://hejrqelobps0"
 
