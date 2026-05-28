@@ -5,7 +5,7 @@ func _notification(what: int) -> void:
 		var soundboard_dict: Dictionary = ViewerDatabase.viewer_data_get_var(user_id, "soundboard")
 		
 		if not SoundboardLoader.has_soundboard(input):
-			StreamerBot.refund_reward(redemption_data, "soundboard ", input, " not found.")
+			streamer_bot.refund_reward(redemption_data, "soundboard ", input, " not found.")
 			event_set_status(false)
 			return
 		

@@ -5,7 +5,7 @@ func _notification(what: int) -> void:
 		var viewer_target: Viewer = get_viewer(input)
 		
 		if not viewer_target:
-			StreamerBot.refund_reward(redemption_data, "user with name ", input, " not found.")
+			streamer_bot.refund_reward(redemption_data, "user with name ", input, " not found.")
 			event_set_status(false)
 			return
 		
@@ -33,9 +33,9 @@ func _notification(what: int) -> void:
 			
 			failed_reason += str("(chance to jail: ", int(chance_to_jail), "%, rolled ", int(roll), ")")
 			viewer_target = get_viewer(user_name)
-			StreamerBot.bot_say(failed_reason)
+			streamer_bot.bot_say(failed_reason)
 		else:
-			StreamerBot.bot_say(input, " was sent to jail by ", user_name, "! (Chance to jail: ",
+			streamer_bot.bot_say(input, " was sent to jail by ", user_name, "! (Chance to jail: ",
 					int(chance_to_jail), "%, rolled ", int(roll), ")")
 		
 		viewer_target.is_jailed = true

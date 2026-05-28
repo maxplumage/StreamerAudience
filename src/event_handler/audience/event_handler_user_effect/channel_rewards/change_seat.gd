@@ -7,7 +7,7 @@ func _notification(what: int) -> void:
 		var seat: int = int(seat_row_pair[1]) - 1
 		
 		if not is_seat_available(row, seat):
-			StreamerBot.refund_reward(redemption_data, "seat ", seat + 1, " in row ", row + 1, 
+			streamer_bot.refund_reward(redemption_data, "seat ", seat + 1, " in row ", row + 1, 
 					" is either occupied or does not exist.")
 			event_set_status(false)
 			return

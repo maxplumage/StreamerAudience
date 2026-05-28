@@ -9,12 +9,12 @@ func _notification(what: int) -> void:
 		var viewer_thief: Viewer = get_viewer(user_name)
 		
 		if not viewer_to_eject:
-			StreamerBot.refund_reward(redemption_data, "viewer with name ", input, " not found.")
+			streamer_bot.refund_reward(redemption_data, "viewer with name ", input, " not found.")
 			event_set_status(false)
 			return
 		
 		if not is_viewer_seated(viewer_to_eject):
-			StreamerBot.refund_reward(redemption_data, "viewer ", input, " does not have a seat.")
+			streamer_bot.refund_reward(redemption_data, "viewer ", input, " does not have a seat.")
 			event_set_status(false)
 			return
 		
@@ -37,7 +37,7 @@ func _notification(what: int) -> void:
 			viewer_thief.is_jailed = true
 			viewer_thief.silence(900)
 			play_sound_global("Jailed")
-			StreamerBot.bot_say(user_name, " attempted to steal ", input, "'s seat but failed! ",
+			streamer_bot.bot_say(user_name, " attempted to steal ", input, "'s seat but failed! ",
 					user_name, " has been sent to jail for attempted theft. (chance to steel: ", 
 					int(chance_to_steal), "%, rolled ", int(roll), ")")
 			event_set_status(true)
@@ -57,6 +57,6 @@ func _notification(what: int) -> void:
 		eject_viewer(row, seat)
 		seat_viewer(viewer_thief, row, seat)
 		play_sound_global("StealSeat")
-		StreamerBot.bot_say(user_name, " has successfully stolen ", input, "'s seat! (chance to steal: ", 
+		streamer_bot.bot_say(user_name, " has successfully stolen ", input, "'s seat! (chance to steal: ", 
 				int(chance_to_steal), "%, rolled ", int(roll), ")")
 		event_set_status(true)

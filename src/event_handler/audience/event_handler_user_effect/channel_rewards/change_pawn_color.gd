@@ -3,7 +3,7 @@ extends EventHandlerTwitchChannelReward
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_HANDLE_EVENT:
 		if not Color.html_is_valid(input):
-			StreamerBot.refund_reward(redemption_data, "not a valid HTML color code.")
+			streamer_bot.refund_reward(redemption_data, "not a valid HTML color code.")
 			event_set_status(false)
 			return
 

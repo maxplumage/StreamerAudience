@@ -8,7 +8,7 @@ func _notification(what: int) -> void:
 		var viewer: Viewer = get_viewer(user_name)
 		
 		if viewer.is_silenced():
-			StreamerBot.refund_reward(redemption_data, str("you are silenced for ", 
+			streamer_bot.refund_reward(redemption_data, str("you are silenced for ", 
 					int(viewer.get_silenced_time_left()), " seconds!"))
 			event_set_status(false)
 			return

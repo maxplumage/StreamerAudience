@@ -37,18 +37,18 @@ func _notification(what: int) -> void:
 			reason = WinReason.USERS
 		
 		if winner == Outcome.YES and reason == WinReason.POINTS:
-			StreamerBot.bot_say("Fund successful! ", jailed_viewer.get_user_name(), " has been released from custody!")
+			streamer_bot.bot_say("Fund successful! ", jailed_viewer.get_user_name(), " has been released from custody!")
 		elif winner == Outcome.NO and reason == WinReason.POINTS:
-			StreamerBot.bot_say("Fund failed. ", jailed_viewer.get_user_name(), " shall remain in custody.")
+			streamer_bot.bot_say("Fund failed. ", jailed_viewer.get_user_name(), " shall remain in custody.")
 		elif winner == Outcome.YES and reason == WinReason.USERS:
-			StreamerBot.bot_say("Funds were tied, but more viewers demanded freedom! ",
+			streamer_bot.bot_say("Funds were tied, but more viewers demanded freedom! ",
 					jailed_viewer.get_user_name(), " has been released from custody!")
 		elif winner == Outcome.NO and reason == WinReason.USERS: 
-			StreamerBot.bot_say("Fund were tied, but more viewers demanded justice. ", 
+			streamer_bot.bot_say("Fund were tied, but more viewers demanded justice. ", 
 					jailed_viewer.get_user_name(), " shall remain in custody.")
 		
 		if winner == Outcome.YES:
 			jailed_viewer.unsilence()
 		
-		StreamerBot.do_action("0c6c8882-0fdd-45fc-b1b6-a658cc3fed46", {WinningOutcome = winner})
+		streamer_bot.do_action("0c6c8882-0fdd-45fc-b1b6-a658cc3fed46", {WinningOutcome = winner})
 		event_set_status(true)

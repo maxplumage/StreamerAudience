@@ -9,7 +9,7 @@ func _notification(what: int) -> void:
 			if change[1].length() == 1:
 				donation += "0"
 		
-		StreamerBot.bot_say(data_get("data:args:from", "undef"), " has donated ",
+		streamer_bot.bot_say(data_get("data:args:from", "undef"), " has donated ",
 				donation, " ", data_get("data:args:currency", "smackaroons"), 
 				"! Thanks!")
 		play_sound_donation(float(donation))

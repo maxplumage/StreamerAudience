@@ -3,7 +3,7 @@ extends EventHandlerTwitchChannelReward
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_HANDLE_EVENT:
 		if not input.length() == 3:
-			StreamerBot.refund_reward(redemption_data, "input must be three characters.")
+			streamer_bot.refund_reward(redemption_data, "input must be three characters.")
 			event_set_status(false)
 			return
 		
