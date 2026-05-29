@@ -2,11 +2,13 @@ extends Node2D
 class_name Viewer
 
 signal sleep_status_changed(new_status: bool)
+signal jailed_status_changed(new_status: bool)
 
 var id: int = -1:
 	set = set_id
 
-var is_jailed: bool = false
+var is_jailed: bool = false:
+	set = _set_is_jailed
 var is_sleeping: bool = false: 
 	set = _set_is_sleeping
 
@@ -31,6 +33,11 @@ func _set_is_sleeping(value: bool) -> void:
 		sleep_timer.start()
 	else:
 		sleep_timer.stop()
+
+
+func _set_is_jailed(new_status: bool) -> void:
+	is_jailed = new_status
+	jailed_status_changed.emit(is_jailed)
 
 
 
@@ -74,6 +81,7 @@ func get_silenced_time_left() -> float:
 
 func get_soundboard_vol() -> float:
 	return soundboard.get_linear_speaking_vol()
+
 
 
 func is_speaking() -> bool:
