@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://cmixpnxg88sm8" path="res://assets/status_effect/sleep/frame_2.png" id="10_k6d73"]
 [ext_resource type="Texture2D" uid="uid://d1d1pnynx7d4" path="res://assets/status_effect/sleep/frame_3.png" id="11_gtj4q"]
 [ext_resource type="Texture2D" uid="uid://cwbov6eh6hlxh" path="res://assets/status_effect/sleep/frame_4.png" id="12_bhd3x"]
+[ext_resource type="Texture2D" uid="uid://cjftcfnbb0468" path="res://assets/pawn/cell.png" id="13_hkd2b"]
+[ext_resource type="Texture2D" uid="uid://b6dd8owsya7ow" path="res://assets/pawn/cell_phong.png" id="14_w0gw0"]
 
 [sub_resource type="AnimatedTexture" id="AnimatedTexture_2cy3t"]
 frames = 4
@@ -31,7 +33,6 @@ offset_bottom = 151.0
 script = ExtResource("1_tr7uh")
 
 [node name="PawnHead" type="Control" parent="." unique_id=1107043985]
-visible = false
 custom_minimum_size = Vector2(17, 64)
 layout_mode = 2
 script = ExtResource("2_raayl")
@@ -74,7 +75,6 @@ stretch_mode = 3
 metadata/_edit_lock_ = true
 
 [node name="PawnBody" type="Control" parent="." unique_id=69572452]
-visible = false
 custom_minimum_size = Vector2(17, 32)
 layout_mode = 2
 script = ExtResource("2_raayl")
@@ -120,11 +120,11 @@ texture = ExtResource("7_hidvh")
 stretch_mode = 3
 
 [node name="StatusEffects" type="Control" parent="." unique_id=1794214893]
-visible = false
 custom_minimum_size = Vector2(17, 16)
 layout_mode = 2
 
 [node name="Sleep" type="TextureRect" parent="StatusEffects" unique_id=7186110]
+visible = false
 layout_mode = 0
 offset_top = 19.0
 offset_right = 21.0
@@ -132,3 +132,23 @@ offset_bottom = 35.0
 texture = SubResource("AnimatedTexture_2cy3t")
 expand_mode = 2
 stretch_mode = 4
+
+[node name="Cell" type="Control" parent="StatusEffects" unique_id=1588363303]
+visible = false
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="CellTexture" type="TextureRect" parent="StatusEffects/Cell" unique_id=1204429379]
+layout_mode = 1
+offset_top = 40.0
+offset_right = 19.0
+offset_bottom = 71.0
+texture = ExtResource("13_hkd2b")
+
+[node name="CellRimLightingTexture" type="TextureRect" parent="StatusEffects/Cell" unique_id=861279883]
+layout_mode = 1
+offset_top = 77.0
+offset_right = 19.0
+offset_bottom = 108.0
+texture = ExtResource("14_w0gw0")
