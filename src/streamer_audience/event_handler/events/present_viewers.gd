@@ -13,7 +13,8 @@ func _notification(what: int) -> void:
 	
 	if what == NOTIFICATION_HANDLE_EVENT:
 		for i in users:
-			handle_viewer(i, users[i])
+			if not i in streamer_bot.bot_list:
+				handle_viewer(i, users[i])
 		
 		for i in get_viewer_nodes():
 			var node_id: int = int(i.name.split("[")[1])
@@ -28,5 +29,3 @@ func _notification(what: int) -> void:
 						eject_viewer(row, seat)
 				else:
 					i.queue_free()
-		
-		event_set_status(true)

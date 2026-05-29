@@ -1,18 +1,19 @@
 extends EventHandlerTwitchChannelReward
 
+var viewer: Viewer = null
+
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SETUP:
 		chat_frequency_adjustment = 2.0
+		viewer = get_viewer(user_name)
 	
-	if what == NOTIFICATION_HANDLE_EVENT:
-		var viewer: Viewer = get_viewer(user_name)
-		
+	if what == NOTIFICATION_PRE_EVENT_CHECKS:
 		if viewer.is_silenced():
-			streamer_bot.refund_reward(redemption_data, str("you are silenced for ", 
-					int(viewer.get_silenced_time_left()), " seconds!"))
-			event_set_status(false)
-			return
-		
+			mark_as_failed("you are silenced for ", int(viewer.get_silenced_time_left()), " seconds!")
+	
+	if what == NOTIFICATION_HANDLE_EVENT: 
 		match title:
 			"Scream":
 				chat_frequency_adjustment = 5
@@ -36,4 +37,4 @@ func _notification(what: int) -> void:
 				sanity_adjustment = -2
 		
 		viewer.speak(title.to_lower())
-		event_set_status(true)
+		

@@ -1,23 +1,23 @@
 extends EventHandlerTwitchChannelReward
 
+var viewer_to_eject: Viewer = null
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SETUP:
 		alignment_adjustment = -5.0
+		viewer_to_eject = get_viewer(input)
 	
-	if what == NOTIFICATION_EVENT_FINISHED:
-		var viewer_to_eject: Viewer = get_viewer(input)
-		var viewer_thief: Viewer = get_viewer(user_name)
-		
+	if what == NOTIFICATION_PRE_EVENT_CHECKS:
 		if not viewer_to_eject:
-			streamer_bot.refund_reward(redemption_data, "viewer with name ", input, " not found.")
-			event_set_status(false)
+			mark_as_failed("viewer with name ", input, " not found.")
 			return
 		
 		if not is_viewer_seated(viewer_to_eject):
-			streamer_bot.refund_reward(redemption_data, "viewer ", input, " does not have a seat.")
-			event_set_status(false)
+			mark_as_failed("viewer ", input, " does not have a seat.")
 			return
-		
+	
+	if what == NOTIFICATION_HANDLE_EVENT:
+		var viewer_thief: Viewer = get_viewer(user_name)
 		var viewer_chat_frequency: float = ViewerDatabase.viewer_data_get_var(viewer_to_eject.id, "chat_frequency")
 		var viewer_sanity: float = ViewerDatabase.viewer_data_get_var(viewer_to_eject.id, "sanity")	
 		var chance_to_steal: float = 0.0
@@ -30,17 +30,18 @@ func _notification(what: int) -> void:
 			chance_to_steal = 100
 		
 		if not roll <= chance_to_steal:
+			viewer_thief.is_jailed = true
+			viewer_thief.silence(900)
+			
 			if is_viewer_seated(viewer_thief):
 				var row_seat_pair: Array[int] = get_viewer_seat_index(viewer_thief)
 				eject_viewer(row_seat_pair[0], row_seat_pair[1])
 			
-			viewer_thief.is_jailed = true
-			viewer_thief.silence(900)
 			play_sound_global("Jailed")
 			streamer_bot.bot_say(user_name, " attempted to steal ", input, "'s seat but failed! ",
 					user_name, " has been sent to jail for attempted theft. (chance to steel: ", 
 					int(chance_to_steal), "%, rolled ", int(roll), ")")
-			event_set_status(true)
+			
 			return
 		
 		var row_seat_pair: Array[int] = get_viewer_seat_index(viewer_to_eject)
@@ -59,4 +60,4 @@ func _notification(what: int) -> void:
 		play_sound_global("StealSeat")
 		streamer_bot.bot_say(user_name, " has successfully stolen ", input, "'s seat! (chance to steal: ", 
 				int(chance_to_steal), "%, rolled ", int(roll), ")")
-		event_set_status(true)
+		

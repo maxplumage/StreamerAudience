@@ -17,4 +17,4 @@ func _notification(what: int) -> void:
 			3:
 				play_sound_global("Tier 3")
 		
-		event_set_status(true)
+		

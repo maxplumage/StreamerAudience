@@ -1,15 +1,18 @@
 extends EventHandlerTwitchChannelReward
 
+var viewer_target: Viewer = null
+
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_HANDLE_EVENT:
-		var viewer_target: Viewer = get_viewer(input)
-		
+	if what == NOTIFICATION_SETUP:
+		viewer_target = get_viewer(input)
+	
+	if what == NOTIFICATION_PRE_EVENT_CHECKS:
 		if not viewer_target:
-			streamer_bot.refund_reward(redemption_data, "user with name ", input, " not found.")
-			event_set_status(false)
-			return
-		
-		var user_name: String = get_message_user_name()
+			mark_as_failed("user with name ", input, " not found.")
+	
+	if what == NOTIFICATION_HANDLE_EVENT:
 		var viewer_alignment: float = ViewerDatabase.viewer_data_get_var(viewer_target.id, "ailgnment", 0.0)
 		var viewer_sanity: float = ViewerDatabase.viewer_data_get_var(viewer_target.id, "sanity", 0.0)
 		var viewer_chat_frequency: float = ViewerDatabase.viewer_data_get_var(viewer_target.id, "chat_frequency")
@@ -46,4 +49,4 @@ func _notification(what: int) -> void:
 			eject_viewer(seat_index[0], seat_index[1])
 		
 		root.play_sound_global("Jailed")
-		event_set_status(true)
+		

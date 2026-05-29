@@ -3,14 +3,13 @@ class_name EventHandlerAudience
 
 var user_name: String = ""
 var user_id: int = -1
-var input: String = ""
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SETUP:
 		user_name = get_message_user_name()
 		user_id = get_message_user_id()
-		input = data_get("data:user_input", "")
+
 
 
 
