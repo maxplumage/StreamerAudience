@@ -34,7 +34,7 @@ signal sound_played
 enum ToolMode {ADD, REMOVE}
 enum PlayerType {NORMAL, TWO_DIMEN, THREE_DIMEN}
 
-@export var sound_bank: SoundBank = load("res://src/audio_emitter/sound_bank/sound_bank_default.tres")
+@export var sound_bank: SoundBank = preload("uid://ci6x4npqmnjyl")
 @export_group("Global Settings")
 @export var audio_bus: String = "Master"
 @export var players_follow_parent_node: bool = false:

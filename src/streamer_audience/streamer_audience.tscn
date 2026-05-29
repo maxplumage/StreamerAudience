@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://b0p8fl2vuxkaa" path="res://src/streamer_audience/streamer_audience.gd" id="1_yodpg"]
 [ext_resource type="Script" uid="uid://1inhos0vd0rm" path="res://src/streamer_audience/audience/audience.gd" id="2_1e6st"]
 [ext_resource type="Script" uid="uid://c7qwvhbjio1d6" path="res://src/streamer_audience/global_soundboard.gd" id="3_v17hd"]
-[ext_resource type="Resource" uid="uid://ci6x4npqmnjyl" path="res://src/global/audio_emitter/sound_bank/sound_bank_default.tres" id="4_6gpih"]
 [ext_resource type="Script" uid="uid://csxfijqpbycei" path="res://src/global/streamer_bot/streamer_bot.gd" id="5_6yqnw"]
 
 [node name="StreamerAudience" type="Node" unique_id=1514537134]
@@ -28,9 +27,7 @@ zoom = Vector2(3, 3)
 
 [node name="GlobalSoundboard" type="Node" parent="." unique_id=1019342920]
 script = ExtResource("3_v17hd")
-sound_bank = ExtResource("4_6gpih")
 audio_bus = "GlobalSoundboard"
-metadata/_custom_type_script = "uid://qeqo0epyhch8"
 
 [node name="StreamerBot" type="Node" parent="." unique_id=861158167]
 script = ExtResource("5_6yqnw")
