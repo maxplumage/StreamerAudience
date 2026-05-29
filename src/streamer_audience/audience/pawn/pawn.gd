@@ -10,6 +10,8 @@ var _breathing_cycle: float = 0.0
 @onready var pawn_head: PawnPart = $PawnHead
 @onready var pawn_body: PawnPart = $PawnBody
 @onready var status_effects: Control = $StatusEffects
+@onready var sleep: TextureRect = $StatusEffects/Sleep
+@onready var cell: Control = $StatusEffects/Cell
 
 
 
@@ -32,7 +34,7 @@ func _process(delta: float) -> void:
 			Vector2(1 - (viewer.get_soundboard_vol() * 0.25), 
 					1 + (viewer.get_soundboard_vol() * 0.5))
 		)
-	else:
+	elif not viewer.is_jailed:
 		var sin: float = sin(_breathing_cycle)
 		var increment: float = delta
 		
@@ -44,6 +46,8 @@ func _process(delta: float) -> void:
 			increment *= 0.5
 		
 		_breathing_cycle += increment
+	else:
+		_breathing_cycle = 0.0
 
 
 
@@ -52,8 +56,13 @@ func set_viewer(new_viewer: Viewer) -> void:
 		return
 	
 	if viewer:
-		status_effects.visible = false
+		if viewer.is_jailed:
+			await get_tree().create_timer(1.5).timeout
+		
+		cell.visible = false
+		sleep.visible = false
 		viewer.sleep_status_changed.disconnect(_on_Viewer_sleep_status_changed)
+		viewer.jailed_status_changed.disconnect(_on_Viewer_jailed_status_changed)
 		viewer.tree_exiting.disconnect(_on_Viewer_tree_exiting)
 	
 	viewer = new_viewer
@@ -64,8 +73,8 @@ func set_viewer(new_viewer: Viewer) -> void:
 	if not viewer == null:
 		var pawn_color: Color = Color(ViewerDatabase.viewer_data_get_var(viewer.id, "pawn_color", "WHITE"))
 		set_color(pawn_color)
-		status_effects.visible = viewer.is_sleeping
 		viewer.sleep_status_changed.connect(_on_Viewer_sleep_status_changed)
+		viewer.jailed_status_changed.connect(_on_Viewer_jailed_status_changed)
 		viewer.tree_exiting.connect(_on_Viewer_tree_exiting)
 
 
@@ -81,4 +90,8 @@ func _on_Viewer_tree_exiting() -> void:
 
 
 func _on_Viewer_sleep_status_changed(new_status: bool) -> void:
-	status_effects.visible = new_status
+	sleep.visible = new_status
+
+
+func _on_Viewer_jailed_status_changed(new_status: bool) -> void:
+	cell.visible = new_status
