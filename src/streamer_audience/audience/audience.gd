@@ -2,7 +2,7 @@
 extends VBoxContainer
 class_name Audience
 
-const ROW: PackedScene = preload("res://src/audience/row/row.tscn")
+const ROW: PackedScene = preload("uid://8vmud1ksejsj")
 
 @export_range(1, 999) var rows: int = 1:
 	set = set_rows

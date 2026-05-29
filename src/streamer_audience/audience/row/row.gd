@@ -1,8 +1,8 @@
 @tool
 extends VBoxContainer
 
-const PAWN: PackedScene = preload("res://src/audience/pawn/pawn.tscn")
-const SEAT: PackedScene = preload("res://src/audience/seat/seat.tscn")
+const PAWN: PackedScene = preload("uid://dayr26458xdfk")
+const SEAT: PackedScene = preload("uid://qxwrx64uhfj4")
 
 var seats: int = 0:
 	set = set_seats
