@@ -287,33 +287,13 @@ func _on_local_client_message_received(message: String) -> void:
 	var event_dict: Dictionary = _subscribed_events[source][type]
 	
 	if not event_dict.sub_events.is_empty() and not event_dict.sub_events_data_index.is_empty():
-		var keys_to_search: PackedStringArray = event_dict.sub_events_data_index.split(":")
-		var current_dict: Dictionary = parsed
-		var idx: int = 0
-		
-		while idx < keys_to_search.size():
-			var key: String = keys_to_search[idx]
-			
-			if not current_dict.has(key):
-				break
-			
-			if idx == keys_to_search.size() - 1:
-				var value: Variant = current_dict[key]
-				
-				if typeof(value) == TYPE_STRING:
-					type = value
-					break
-			
-			if not typeof(current_dict.get(key)) == TYPE_DICTIONARY:
-				break
-			
-			current_dict = current_dict[key]
-			idx += 1
+		type = JILibrary.get_nested_value_from_dictionary(parsed, event_dict.sub_events_data_index)
 		
 		for i in event_dict.sub_events:
 			for event in i:
 				if event.matchn(type):
-					event_handler = event_dict.sub_events[i].new(parsed, self)
+					if not event_dict.sub_events[i] == null:
+						event_handler = event_dict.sub_events[i].new(parsed, self)
 					break
 			
 			if event_handler:
