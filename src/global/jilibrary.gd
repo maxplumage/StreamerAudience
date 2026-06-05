@@ -4,13 +4,6 @@ extends Object
 ## A global library consisting of static functions.
 
 
-## Returns a value from [param dict] using an index instead of a key, similar to an [Array].
-static func get_from_dictionary_index(dict: Dictionary, idx: int) -> Variant:
-	if dict.is_empty():
-		return null
-	
-	return dict[dict.keys()[idx]]
-
 
 static func convert_enum_keys_to_string(enumerator: Dictionary) -> String:
 	if not is_potential_enum(enumerator):
@@ -23,21 +16,6 @@ static func convert_enum_keys_to_string(enumerator: Dictionary) -> String:
 	
 	return ",".join(keys_string)
 
-
-## Returns [param signal_callable] with its original arguments removed. This allows for a signal with arguments 
-## to connect to a method without arguments. Requires that the [param object] has [param signal_name] defined.
-static func get_signal_callable_unbinded(object_with_signal: Object, signal_name: String, signal_callable: Callable) -> Callable:
-	var argument_count: int = -1
-	
-	for i in object_with_signal.get_signal_list():
-		if i.name == signal_name:
-			argument_count = i.args.size()
-			break
-	
-	if argument_count > 0:
-		return signal_callable.unbind(argument_count)
-	
-	return signal_callable
 
 ## Returns true if two properties are the same type.
 static func is_same_type(value_one: Variant, value_two: Variant) -> bool:
@@ -63,6 +41,52 @@ static func find_in_node(target: Node, path_indexed: NodePath) -> Variant:
 	
 	return
 
+
+
+## Returns [param signal_callable] with its original arguments removed. This allows for a signal with arguments 
+## to connect to a method without arguments. Requires that the [param object] has [param signal_name] defined.
+static func get_signal_callable_unbinded(object_with_signal: Object, signal_name: String, signal_callable: Callable) -> Callable:
+	var argument_count: int = -1
+	
+	for i in object_with_signal.get_signal_list():
+		if i.name == signal_name:
+			argument_count = i.args.size()
+			break
+	
+	if argument_count > 0:
+		return signal_callable.unbind(argument_count)
+	
+	return signal_callable
+
+
+## Returns a value from [param dict] using an index instead of a key, similar to an [Array].
+static func get_from_dictionary_index(dict: Dictionary, idx: int) -> Variant:
+	if dict.is_empty():
+		return null
+	
+	return dict[dict.keys()[idx]]
+
+## Returns a nested value within [param dict] using [param nested_index]. Returns [param default]
+## if value does not exist or if the path provided in [param nested_index] is invalid. 
+## Similar to [method Object.get_indexed].
+static func get_nested_value_from_dictionary(dict: Dictionary, nested_index: String, default: Variant = null) -> Variant:
+	var keys_to_search: PackedStringArray = nested_index.split(":")
+	var current_dict: Dictionary = dict
+	var idx: int = 0
+	
+	while idx < keys_to_search.size():
+		var key: Variant = keys_to_search[idx]
+		
+		if not current_dict.has(key):
+			return default
+		
+		if idx == keys_to_search.size() - 1:
+			return current_dict[key]
+		
+		current_dict = current_dict[key]
+		idx += 1
+	
+	return default
 
 ## Returns a copy of [param path_indexed] with the subnames trundicated, leaving a path to a node.
 static func get_nodepath_names(path_indexed: NodePath) -> NodePath:
