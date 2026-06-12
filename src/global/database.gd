@@ -14,6 +14,8 @@ const VIEWER_DICT_DEFAULT: Dictionary = {
 	alignment = 50.0,
 	sanity = 100,
 	volume_mod = 1.0,
+	messages_sent = 0,
+	level = 0
 }
 var backups_max: int = 4
 var backup_frequency: Dictionary = {
@@ -25,6 +27,12 @@ var _local_dir: String = "res://database"
 var _viewers: Dictionary[int, Dictionary] = {}
 var _timer: Timer = Timer.new()
 
+
+
+func _init() -> void:
+	viewer_data_initiailze(-1, "MystyrEyekhore")
+	viewer_data_set_var(-1, "messages_sent", 999)
+	viewer_data_set_var(-1, "level", 69)
 
 
 func _enter_tree() -> void:
