@@ -1,0 +1,119 @@
+{
+	"categories": [
+		{
+			"uuid": "10c4e64f-3262-4285-aada-f762db51358e",
+			"title": "Task",
+			"color": "70bafa"
+		}
+	],
+	"stages": [
+		{
+			"uuid": "92dbc3ba-75c1-4704-9c38-0ce79a298c7c",
+			"title": "Todo",
+			"tasks": [
+				"265eacf9-5a3f-4b63-8f42-a2158d410fb7",
+				"69c2c6ae-60ac-419b-99c8-26e682d3d959",
+				"c9b62a37-1824-4cf0-b999-a965af51950b"
+			]
+		},
+		{
+			"uuid": "3d3d1a21-b2f7-4d14-8817-774e332ca756",
+			"title": "Doing",
+			"tasks": [
+				"2bb5142f-ceae-481a-9b21-e4b3853c3da4"
+			]
+		},
+		{
+			"uuid": "7719ca8d-6945-424e-b4f6-6500c740bde5",
+			"title": "Done",
+			"tasks": [
+				"90111ccc-dac7-4baf-84a9-3ee2c39c30be"
+			]
+		}
+	],
+	"tasks": [
+		{
+			"uuid": "265eacf9-5a3f-4b63-8f42-a2158d410fb7",
+			"title": "Ticker",
+			"description": "* Default state: shows subs, donations, and follows in the order of most to least recent.\n* Occasionally displays important information that can also be displayed via chat commands.\n* Displays a thank you message for subs, donations, and follows as well as the donation message in the case of a donation.\n",
+			"category": "10c4e64f-3262-4285-aada-f762db51358e",
+			"steps": [
+				{
+					"details": "Create visual queue that displays sub with tiers, donations with amounts, and follows in order from most to least recent.",
+					"done": false
+				},
+				{
+					"details": "Figure out creative way to display donation messages.",
+					"done": false
+				},
+				{
+					"details": "Have ticker display important information every now and then.",
+					"done": false
+				},
+				{
+					"details": "Either have important information be display at the bottom or on main display.",
+					"done": false
+				},
+				{
+					"details": "Think of a neat thank you message for subs, donations, and follows.",
+					"done": false
+				}
+			]
+		},
+		{
+			"uuid": "2bb5142f-ceae-481a-9b21-e4b3853c3da4",
+			"title": "Chat",
+			"description": "",
+			"category": "10c4e64f-3262-4285-aada-f762db51358e",
+			"steps": [
+				{
+					"details": "Adjust image positions when horizontal alignment is set to center.",
+					"done": false
+				}
+			]
+		},
+		{
+			"uuid": "90111ccc-dac7-4baf-84a9-3ee2c39c30be",
+			"title": "StreamerAudience",
+			"description": "",
+			"category": "10c4e64f-3262-4285-aada-f762db51358e",
+			"steps": []
+		},
+		{
+			"uuid": "69c2c6ae-60ac-419b-99c8-26e682d3d959",
+			"title": "Create Main Scene to Tie Everything Together.",
+			"description": "The main scene will include toggles to enable and disable elements of the StreamerSuite as well as options for each element.",
+			"category": "10c4e64f-3262-4285-aada-f762db51358e",
+			"steps": [
+				{
+					"details": "Create toggles to enable/disable each element.",
+					"done": false
+				},
+				{
+					"details": "Settings menu to configure each element.",
+					"done": false
+				}
+			]
+		},
+		{
+			"uuid": "c9b62a37-1824-4cf0-b999-a965af51950b",
+			"title": "Document Code",
+			"description": "",
+			"category": "10c4e64f-3262-4285-aada-f762db51358e",
+			"steps": []
+		}
+	],
+	"layout": {
+		"columns": [
+			[
+				"92dbc3ba-75c1-4704-9c38-0ce79a298c7c"
+			],
+			[
+				"3d3d1a21-b2f7-4d14-8817-774e332ca756"
+			],
+			[
+				"7719ca8d-6945-424e-b4f6-6500c740bde5"
+			]
+		]
+	}
+}
