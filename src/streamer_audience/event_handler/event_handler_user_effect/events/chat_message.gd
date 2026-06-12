@@ -24,3 +24,5 @@ func _notification(what: int) -> void:
 	
 	if what == NOTIFICATION_EVENT_SUCCESS:
 		print(user_name, "[", user_id, "]: ", data_get("data:message:message", ""))
+	
+	mark_call_as_finished(what)

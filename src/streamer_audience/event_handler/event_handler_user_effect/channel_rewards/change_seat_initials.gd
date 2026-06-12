@@ -11,4 +11,5 @@ func _notification(what: int) -> void:
 		
 		ViewerDatabase.viewer_data_set_var(user_id, "seat_initials", input)
 		seat.seat_initials_label.text = input
-		
+	
+	mark_call_as_finished(what)

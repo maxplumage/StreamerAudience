@@ -9,6 +9,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_SETUP:
 		user_name = get_message_user_name()
 		user_id = get_message_user_id()
+	
+	mark_call_as_finished(what)
 
 
 

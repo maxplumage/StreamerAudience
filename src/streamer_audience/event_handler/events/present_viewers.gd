@@ -29,3 +29,5 @@ func _notification(what: int) -> void:
 						eject_viewer(row, seat)
 				else:
 					i.queue_free()
+	
+	mark_call_as_finished(what)

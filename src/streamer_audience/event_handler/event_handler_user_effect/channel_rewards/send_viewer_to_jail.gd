@@ -49,4 +49,5 @@ func _notification(what: int) -> void:
 			eject_viewer(seat_index[0], seat_index[1])
 		
 		root.play_sound_global("Jailed")
-		
+	
+	mark_call_as_finished(what)

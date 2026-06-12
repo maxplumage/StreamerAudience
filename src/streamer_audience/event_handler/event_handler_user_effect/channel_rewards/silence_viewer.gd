@@ -13,3 +13,5 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_HANDLE_EVENT:
 		viewer_to_silence.silence(15)
 		streamer_bot.bot_say(input, " was silenced by ", user_name, "!")
+	
+	mark_call_as_finished(what)

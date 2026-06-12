@@ -60,4 +60,5 @@ func _notification(what: int) -> void:
 		play_sound_global("StealSeat")
 		streamer_bot.bot_say(user_name, " has successfully stolen ", input, "'s seat! (chance to steal: ", 
 				int(chance_to_steal), "%, rolled ", int(roll), ")")
-		
+	
+	mark_call_as_finished(what)

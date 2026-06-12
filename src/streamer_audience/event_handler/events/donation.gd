@@ -13,3 +13,5 @@ func _notification(what: int) -> void:
 				donation, " ", data_get("data:args:currency", "smackaroons"), 
 				"! Thanks!")
 		play_sound_donation(float(donation))
+	
+	mark_call_as_finished(what)

@@ -54,4 +54,5 @@ func _notification(what: int) -> void:
 			jailed_viewer.unsilence()
 		
 		streamer_bot.do_action("0c6c8882-0fdd-45fc-b1b6-a658cc3fed46", {WinningOutcome = winner})
-		
+	
+	mark_call_as_finished(what)

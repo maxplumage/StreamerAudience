@@ -21,4 +21,5 @@ func _notification(what: int) -> void:
 		
 		ViewerDatabase.viewer_data_set_var(user_id, "soundboard", soundboard_dict)
 		viewer.load_soundboard(soundboard_dict)
-		
+	
+	mark_call_as_finished(what)

@@ -24,3 +24,5 @@ func _notification(what: int) -> void:
 		
 		streamer_bot.do_action("31cf4627-fc02-4f6f-b496-f49607d962ef", args)
 		streamer_bot.bot_say("FUND WAR STARTED! Use your channel points to fund an outcome of your choice. The outcome with the most channel points wins!")
+	
+	mark_call_as_finished(what)

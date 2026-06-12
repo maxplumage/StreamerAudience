@@ -37,4 +37,5 @@ func _notification(what: int) -> void:
 				sanity_adjustment = -2
 		
 		viewer.speak(title.to_lower())
-		
+	
+	mark_call_as_finished(what)

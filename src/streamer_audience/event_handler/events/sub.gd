@@ -16,5 +16,5 @@ func _notification(what: int) -> void:
 				play_sound_global("Tier 2")
 			3:
 				play_sound_global("Tier 3")
-		
-		
+	
+	mark_call_as_finished(what)

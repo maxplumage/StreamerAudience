@@ -23,3 +23,5 @@ func _notification(what: int) -> void:
 			eject_viewer(previous_seat[0], previous_seat[1])
 		
 		seat_viewer(viewer, row, seat)
+	
+	mark_call_as_finished(what)

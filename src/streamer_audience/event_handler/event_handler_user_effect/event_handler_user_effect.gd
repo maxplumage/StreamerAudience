@@ -14,3 +14,5 @@ func _notification(what: int) -> void:
 		ViewerDatabase.viewer_data_increment_var(user_id, "alignment", alignment_adjustment, 0, 100)
 		ViewerDatabase.viewer_data_increment_var(user_id, "sanity", sanity_adjustment, 0, 100)
 		ViewerDatabase.viewer_data_increment_var(user_id, "chat_frequency", chat_frequency_adjustment, 0, 100)
+	
+	mark_call_as_finished(what)

@@ -12,4 +12,5 @@ func _notification(what: int) -> void:
 		
 		pawn.set_color(html_color)
 		ViewerDatabase.viewer_data_set_var(get_message_user_id(), "pawn_color", input)
-		
+	
+	mark_call_as_finished(what)
