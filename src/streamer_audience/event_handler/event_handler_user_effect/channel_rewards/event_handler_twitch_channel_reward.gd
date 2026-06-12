@@ -18,13 +18,13 @@ func _notification(what: int) -> void:
 		_redemption_data.rewardId = data_get("data:reward:id")
 		_redemption_data.redemptionId = data_get("data:id")
 		_redemption_data.rawInput = input
+		handle_viewer(get_message_user_id(), get_message_user_name())
 	
 	if what == NOTIFICATION_PRE_EVENT_CHECKS:
 		if user_name == input:
 			mark_as_failed("you cannot target yourself with a channel reward.")
 	
 	if what == NOTIFICATION_HANDLE_EVENT:
-		handle_viewer(get_message_user_id(), get_message_user_name())
 		get_viewer(user_name).is_sleeping = false
 	
 	if what == NOTIFICATION_EVENT_SUCCESS:
@@ -34,3 +34,5 @@ func _notification(what: int) -> void:
 	
 	if what == NOTIFICATION_EVENT_FAILED:
 		streamer_bot.refund_reward(_redemption_data, get_failed_reason())
+	
+	mark_call_as_finished(what)
