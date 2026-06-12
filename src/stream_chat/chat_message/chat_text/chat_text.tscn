@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c1boxtjuiof6x"]
+
+[ext_resource type="Script" uid="uid://s8iq6dur0c2c" path="res://src/stream_chat/chat_message/chat_text/chat_text.gd" id="1_enqbl"]
+[ext_resource type="FontFile" uid="uid://dujhvvojj3gly" path="res://src/stream_chat/Ac437_IBM_EGA_8x8.ttf" id="1_y3b5k"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_u3tx0"]
+font = ExtResource("1_y3b5k")
+font_size = 14
+
+[node name="ChatText" type="Label" unique_id=409329486]
+offset_right = 40.0
+offset_bottom = 23.0
+label_settings = SubResource("LabelSettings_u3tx0")
+script = ExtResource("1_enqbl")

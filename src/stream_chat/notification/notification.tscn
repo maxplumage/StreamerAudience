@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c5pfoa6ag2otd"]
+
+[ext_resource type="Script" uid="uid://wlpc5unmvgvc" path="res://src/stream_chat/notification/notification.gd" id="1_p8kkb"]
+[ext_resource type="FontFile" uid="uid://dujhvvojj3gly" path="res://src/stream_chat/Ac437_IBM_EGA_8x8.ttf" id="1_rva0v"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_frxmw"]
+font = ExtResource("1_rva0v")
+font_size = 14
+font_color = Color(1, 1, 1, 0.6)
+
+[node name="Notification" type="Label" unique_id=391231514]
+text = "amogus"
+label_settings = SubResource("LabelSettings_frxmw")
+autowrap_trim_flags = 0
+script = ExtResource("1_p8kkb")
+emote_spacing = 3
+metadata/_custom_type_script = "uid://s8iq6dur0c2c"

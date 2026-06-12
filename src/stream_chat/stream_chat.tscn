@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://v81g3lbj56b5"]
+
+[ext_resource type="Script" uid="uid://csxfijqpbycei" path="res://src/global/streamer_bot/streamer_bot.gd" id="1_k1nml"]
+[ext_resource type="Script" uid="uid://b566xfrqiaim3" path="res://src/stream_chat/stream_chat.gd" id="1_rqcr7"]
+[ext_resource type="Script" uid="uid://bgyh4gird6uvt" path="res://src/global/http_image_cache.gd" id="4_ae03g"]
+
+[node name="StreamChat" type="Window" unique_id=1451515802]
+oversampling_override = 1.0
+size = Vector2i(380, 552)
+content_scale_mode = 1
+content_scale_stretch = 1
+script = ExtResource("1_rqcr7")
+
+[node name="ChatPanel" type="PanelContainer" parent="." unique_id=1376394209]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChatScrollContainer" type="ScrollContainer" parent="ChatPanel" unique_id=828039892]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="ChatContainer" type="VBoxContainer" parent="ChatPanel/ChatScrollContainer" unique_id=1930463164]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 2
+
+[node name="StreamerBot" type="Node" parent="." unique_id=908642729]
+script = ExtResource("1_k1nml")
+metadata/_custom_type_script = "uid://csxfijqpbycei"
+
+[node name="EmoteCache" type="HTTPRequest" parent="." unique_id=1344874066]
+script = ExtResource("4_ae03g")
+cache_path = "emotes"
+trim_dead_space = true
+metadata/_custom_type_script = "uid://bgyh4gird6uvt"
+
+[node name="ProfilePictureCache" type="HTTPRequest" parent="." unique_id=378630288]
+script = ExtResource("4_ae03g")
+cache_path = "profile_pictures"
+nested_link_index = "profile_image_url"
+metadata/_custom_type_script = "uid://bgyh4gird6uvt"

@@ -1,0 +1,174 @@
+[gd_scene format=3 uid="uid://detap7lrmapm1"]
+
+[ext_resource type="Script" uid="uid://bkmw2etfxnosx" path="res://src/stream_chat/chat_message/chat_message.gd" id="1_mk7eg"]
+[ext_resource type="FontFile" uid="uid://dujhvvojj3gly" path="res://src/stream_chat/Ac437_IBM_EGA_8x8.ttf" id="2_2phrl"]
+[ext_resource type="PackedScene" uid="uid://c1boxtjuiof6x" path="res://src/stream_chat/chat_message/chat_text/chat_text.tscn" id="2_nquod"]
+[ext_resource type="Texture2D" uid="uid://cyurq80o5fo8a" path="res://icon.svg" id="3_7qvfa"]
+[ext_resource type="Script" uid="uid://nstc2h7rpcgw" path="res://src/stream_chat/chat_message/image/chat_image.gd" id="4_7qvfa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kcmn5"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_mk7eg"]
+color = Color(1, 1, 1, 1)
+thickness = 2
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_nquod"]
+color = Color(1, 1, 1, 1)
+thickness = 2
+vertical = true
+
+[sub_resource type="LabelSettings" id="LabelSettings_o48fh"]
+font = ExtResource("2_2phrl")
+font_size = 12
+
+[sub_resource type="LabelSettings" id="LabelSettings_dsi6h"]
+line_spacing = 9.0
+font = ExtResource("2_2phrl")
+font_size = 14
+
+[sub_resource type="LabelSettings" id="LabelSettings_2phrl"]
+font = ExtResource("2_2phrl")
+font_size = 12
+font_color = Color(1, 1, 1, 0.41568628)
+
+[sub_resource type="LabelSettings" id="LabelSettings_nquod"]
+font = ExtResource("2_2phrl")
+font_size = 11
+
+[node name="ChatMessage" type="PanelContainer" unique_id=217945432]
+offset_right = 380.0
+offset_bottom = 98.0
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_kcmn5")
+script = ExtResource("1_mk7eg")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1483821070]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1098801127]
+layout_mode = 2
+theme_override_constants/separation = -1
+
+[node name="ViewerImageContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=853151041]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ViewerImage" type="MarginContainer" parent="VBoxContainer/HBoxContainer/ViewerImageContainer" unique_id=325466032]
+custom_minimum_size = Vector2(94, 94)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("4_7qvfa")
+load_speed = 1.5
+texture = ExtResource("3_7qvfa")
+metadata/_custom_type_script = "uid://nstc2h7rpcgw"
+
+[node name="ExtraSpaceSeperator" type="HSeparator" parent="VBoxContainer/HBoxContainer/ViewerImageContainer" unique_id=858940517]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 1
+theme_override_styles/separator = SubResource("StyleBoxLine_mk7eg")
+
+[node name="VSeparator" type="VSeparator" parent="VBoxContainer/HBoxContainer" unique_id=371212103]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_nquod")
+
+[node name="MainContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=1235117153]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="UserNameContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/MainContainer" unique_id=1397568590]
+layout_mode = 2
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 3
+
+[node name="UserNameLabel" parent="VBoxContainer/HBoxContainer/MainContainer/UserNameContainer" unique_id=409329486 instance=ExtResource("2_nquod")]
+layout_mode = 2
+text = "BloodofGodsIHKHOR8675309 (IHK)"
+label_settings = SubResource("LabelSettings_o48fh")
+horizontal_alignment = 1
+vertical_alignment = 1
+visible_characters_behavior = 1
+
+[node name="HSeperator" type="HSeparator" parent="VBoxContainer/HBoxContainer/MainContainer" unique_id=2029456977]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_mk7eg")
+
+[node name="ChatMessageContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/MainContainer" unique_id=1284575601]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="ChatMessageLabel" parent="VBoxContainer/HBoxContainer/MainContainer/ChatMessageContainer" unique_id=40748656 instance=ExtResource("2_nquod")]
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_vertical = 1
+label_settings = SubResource("LabelSettings_dsi6h")
+autowrap_mode = 1
+autowrap_trim_flags = 0
+autostart = false
+emote_spacing = 3
+emote_offset = Vector2(0, -5)
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer/HBoxContainer/MainContainer" unique_id=1438457273]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+theme_override_styles/separator = SubResource("StyleBoxLine_mk7eg")
+
+[node name="MiscInfoContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/MainContainer" unique_id=1938871691]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 0
+
+[node name="VBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/MainContainer/MiscInfoContainer" unique_id=524051616]
+layout_mode = 2
+
+[node name="MessageNumberLabel" parent="VBoxContainer/HBoxContainer/MainContainer/MiscInfoContainer/VBoxContainer" unique_id=1251839289 instance=ExtResource("2_nquod")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "#000"
+label_settings = SubResource("LabelSettings_2phrl")
+vertical_alignment = 2
+visible_characters_behavior = 1
+
+[node name="LevelLabel" parent="VBoxContainer/HBoxContainer/MainContainer/MiscInfoContainer/VBoxContainer" unique_id=426868163 instance=ExtResource("2_nquod")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LVL 0"
+label_settings = SubResource("LabelSettings_nquod")
+horizontal_alignment = 1
+vertical_alignment = 2
+visible_characters_behavior = 1
+
+[node name="SeatLabel" parent="VBoxContainer/HBoxContainer/MainContainer/MiscInfoContainer/VBoxContainer" unique_id=1705642554 instance=ExtResource("2_nquod")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "R:1 S:32"
+label_settings = SubResource("LabelSettings_nquod")
+horizontal_alignment = 1
+vertical_alignment = 2
+visible_characters_behavior = 1
+
+[node name="TimeSentLabel" parent="VBoxContainer/HBoxContainer/MainContainer/MiscInfoContainer/VBoxContainer" unique_id=1410241506 instance=ExtResource("2_nquod")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0420"
+label_settings = SubResource("LabelSettings_2phrl")
+horizontal_alignment = 2
+vertical_alignment = 2
+visible_characters_behavior = 1
