@@ -33,6 +33,7 @@ offset_bottom = 151.0
 script = ExtResource("1_tr7uh")
 
 [node name="PawnHead" type="Control" parent="." unique_id=1107043985]
+visible = false
 custom_minimum_size = Vector2(17, 64)
 layout_mode = 2
 script = ExtResource("2_raayl")
@@ -75,6 +76,7 @@ stretch_mode = 3
 metadata/_edit_lock_ = true
 
 [node name="PawnBody" type="Control" parent="." unique_id=69572452]
+visible = false
 custom_minimum_size = Vector2(17, 32)
 layout_mode = 2
 script = ExtResource("2_raayl")
