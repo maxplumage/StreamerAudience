@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dejt07u4qtpqr"]
+
+[ext_resource type="Script" uid="uid://bu3hjph5q06hq" path="res://src/console/console.gd" id="1_rrraj"]
+
+[node name="Console" type="Window" unique_id=171422183]
+oversampling_override = 1.0
+title = "Console"
+position = Vector2i(0, 36)
+size = Vector2i(600, 400)
+script = ExtResource("1_rrraj")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2045042232]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer" unique_id=165117801]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/ScrollContainer" unique_id=1067081119]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
