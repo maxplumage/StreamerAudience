@@ -23,6 +23,7 @@ func _ready() -> void:
 	silence_timer.timeout.connect(_on_SilenceTimer_timeout)
 	chat_cooldown_timer.timeout.connect(_on_ChatCooldownTimer_timeout)
 	sleep_timer.timeout.connect(_on_SleepTimer_timeout)
+	SoundboardLoader.reloaded.connect(_on_SoundboardLoader_reloaded)
 
 
 func _set_is_sleeping(value: bool) -> void:
@@ -103,3 +104,7 @@ func _on_ChatCooldownTimer_timeout() -> void:
 
 func _on_SleepTimer_timeout() -> void:
 	is_sleeping = true
+
+
+func _on_SoundboardLoader_reloaded() -> void:
+	load_soundboard(ViewerDatabase.viewer_data_get_var(id, "soundboard"))
