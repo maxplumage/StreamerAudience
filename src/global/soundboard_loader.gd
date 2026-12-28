@@ -1,8 +1,9 @@
 extends Node
 
 signal _initialization_finished(soundboard: String)
+signal reloaded
 
-var soundboard_dir: String = "/home/eclipseofmoths/Documents/Streaming/soundboard"
+var soundboard_dir: String = "/home/ihkhor/Documents/Streaming/"
 var template_name: String = "00 - Template"
 var fallback_name: String = "00 - Default"
 var global_name: String = "00 - Global"
@@ -28,68 +29,11 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	# Check if the template folder exists before we continue with the loading process.
-	# Important as the folders with the template folder will be used to determine what to load
-	# from each soundboard folder.
-	var template_exists: bool = DirAccess.dir_exists_absolute(soundboard_dir.path_join(template_name))
-	
-	if not template_exists:
-		printerr("SoundboardLoader[", OS.get_thread_caller_id(), "]: could not find template %s at %s, aborting load..." % [template_name, soundboard_dir])
-		return
-	
-	var dir: DirAccess = DirAccess.open(soundboard_dir)
-	dir.include_hidden = false
-	dir.include_navigational = false
-	dir.list_dir_begin()
-	
-	var template_categories: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(template_name))
-	var soundboard_categories: Dictionary[String, Array] = {}
-	var file: String = dir.get_next()
-	
-	while not file.is_empty():
-		var file_exceptions: Array[bool] = [
-			not file.get_extension().is_empty(),
-			file == template_name,
-		]
-		
-		if true in file_exceptions:
-			file = dir.get_next()
-			continue
-		
-		var soundboard_folders: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(file))
-		
-		for folder in soundboard_folders:
-			var soundboard_exceptions: Array[bool] = [
-				file == default_chat_sounds_name,
-				file == fallback_name,
-				file == global_name
-			]
-			
-			if not true in soundboard_exceptions:
-				if not template_categories.has(folder):
-					continue
-			
-			soundboard_categories[folder] = []
-		
-		_soundboards[file] = soundboard_categories.duplicate_deep()
-		_initialized[file] = false
-		soundboard_categories.clear()
-		file = dir.get_next()
-	
-	_initialize_sounds(fallback_name)
-	_initialize_sounds(default_chat_sounds_name)
-	_initialize_sounds(global_name)
+	reload_dir()
 
 
-func _exit_tree() -> void:
-	for i in _threads:
-		_semaphore.post()
-	
-	for i in _threads:
-		i.wait_to_finish()
 
-
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	await get_tree().create_timer(0.5).timeout
 	
 	for soundboard in _load_queue:
@@ -97,6 +41,15 @@ func _process(delta: float) -> void:
 			_load_queue.erase(soundboard)
 			_initialized[soundboard] = true
 			call_deferred("emit_signal", "_initialization_finished", soundboard)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		for i in _threads:
+			_semaphore.post()
+		
+		for i in _threads:
+			i.wait_to_finish()
 
 
 
@@ -192,6 +145,63 @@ func _thread_progress_queue() -> Dictionary:
 
 
 
+func reload_dir() -> void:
+	# Check if the template folder exists before we continue with the loading process.
+	# Important as the folders with the template folder will be used to determine what to load
+	# from each soundboard folder.
+	var template_exists: bool = DirAccess.dir_exists_absolute(soundboard_dir.path_join(template_name))
+	
+	if not template_exists:
+		printerr("SoundboardLoader[", OS.get_thread_caller_id(), "]: could not find template %s at %s, aborting load..." % [template_name, soundboard_dir])
+		return
+	
+	var dir: DirAccess = DirAccess.open(soundboard_dir)
+	dir.include_hidden = false
+	dir.include_navigational = false
+	dir.list_dir_begin()
+	_soundboards.clear()
+	_initialized.clear()
+	
+	var template_categories: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(template_name))
+	var soundboard_categories: Dictionary[String, Array] = {}
+	var file: String = dir.get_next()
+	
+	while not file.is_empty():
+		var file_exceptions: Array[bool] = [
+			not file.get_extension().is_empty(),
+			file == template_name,
+		]
+		
+		if true in file_exceptions:
+			file = dir.get_next()
+			continue
+		
+		var soundboard_folders: PackedStringArray = DirAccess.get_directories_at(soundboard_dir.path_join(file))
+		
+		for folder in soundboard_folders:
+			var soundboard_exceptions: Array[bool] = [
+				file == default_chat_sounds_name,
+				file == fallback_name,
+				file == global_name
+			]
+			
+			if not true in soundboard_exceptions:
+				if not template_categories.has(folder):
+					continue
+			
+			soundboard_categories[folder] = []
+		
+		_soundboards[file] = soundboard_categories.duplicate_deep()
+		_initialized[file] = false
+		soundboard_categories.clear()
+		file = dir.get_next()
+	
+	_initialize_sounds(fallback_name)
+	_initialize_sounds(default_chat_sounds_name)
+	_initialize_sounds(global_name)
+	reloaded.emit()
+
+
 func get_default_chat_sounds(from: String) -> Array:
 	if not _soundboards.has(default_chat_sounds_name):
 		print("SoundboardLoader[", OS.get_thread_caller_id(), "]: default chat sounds folder %s does not exist, returning empty..." % [default_chat_sounds_name])
@@ -218,6 +228,9 @@ func get_soundboard_sounds(from: String, user_safeguards: bool = true) -> Dictio
 	
 	if from.matchn("default"):
 		from = fallback_name
+	
+	if not _initialized.has(from):
+		return {}
 	
 	if _initialized[from] == false:
 		if not _load_queue.has(from):
