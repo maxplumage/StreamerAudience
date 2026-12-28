@@ -228,6 +228,10 @@ func get_streamer_bot_name() -> String:
 	return str(streamer_bot_id_global, ":", streamer_bot_id) 
 
 
+static func get_streamer_bot_instances() -> Array:
+	return _streamer_bot_instances.duplicate()
+
+
 
 func _on_local_client_connection_closed():
 	var ws = _client.get_socket()
@@ -265,7 +269,7 @@ func _on_local_client_connected_to_server() -> void:
 
 func _on_local_client_message_received(message: String) -> void:
 	var parsed = JSON.parse_string(message)
-	print(message)
+	#print(message)
 	
 	if not parsed.has("data"):
 		return
