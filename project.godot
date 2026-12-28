@@ -26,6 +26,7 @@ general/2d_panning_strength=2.0
 ViewerDatabase="*uid://bwq24tfbwfi80"
 SoundboardLoader="*uid://hejrqelobps0"
 TwitchApi="*uid://b7j4kbpbwppq4"
+Config="*uid://cu6lsfawxi3nm"
 
 [display]
 
