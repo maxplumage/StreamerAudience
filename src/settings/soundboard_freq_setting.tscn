@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://fk3o4o6u5f1j"]
+
+[ext_resource type="Script" uid="uid://wjf58eme0kw8" path="res://src/settings/soundboard_freq_setting.gd" id="1_ppkha"]
+
+[node name="SoundboardFreqSetting" type="PanelContainer" unique_id=1340003937]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -775.0
+offset_bottom = -609.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ppkha")
+soundboard_name = "Jeer"
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1180594559]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1855608846]
+layout_mode = 2
+
+[node name="SoundboardBaseContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=444489857]
+layout_mode = 2
+
+[node name="SoundboardNameLabel" type="Label" parent="MarginContainer/VBoxContainer/SoundboardBaseContainer" unique_id=1183946264]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Jeer"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SoundboardVisibilityButton" type="Button" parent="MarginContainer/VBoxContainer/SoundboardBaseContainer" unique_id=343527305]
+layout_mode = 2
+toggle_mode = true
+text = "<"
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=843685154]
+visible = false
+layout_mode = 2
+
+[node name="SoundboardSettingsContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=229538667]
+visible = false
+layout_mode = 2
+
+[node name="ChatFreqContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer" unique_id=382873288]
+layout_mode = 2
+
+[node name="ChatFreqLabel" type="Label" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/ChatFreqContainer" unique_id=244085280]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Chat Freq:"
+
+[node name="ChatFreqSpinBox" type="SpinBox" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/ChatFreqContainer" unique_id=1690980447]
+layout_mode = 2
+min_value = -100.0
+
+[node name="SanityAdjContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer" unique_id=1813599]
+layout_mode = 2
+
+[node name="SanityAdjLabel" type="Label" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/SanityAdjContainer" unique_id=653515224]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sanity Adj:"
+
+[node name="SanityAdjSpinBox" type="SpinBox" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/SanityAdjContainer" unique_id=649704406]
+layout_mode = 2
+min_value = -100.0
+
+[node name="AlignmentAdjContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer" unique_id=542917217]
+layout_mode = 2
+
+[node name="AlignmentAdjLabel" type="Label" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/AlignmentAdjContainer" unique_id=1295671101]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Alignment Adj:"
+
+[node name="AlignmentAdjSpinBox" type="SpinBox" parent="MarginContainer/VBoxContainer/SoundboardSettingsContainer/AlignmentAdjContainer" unique_id=184976710]
+layout_mode = 2
+min_value = -100.0

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://p3f8b86svphb" path="res://src/streamer_audience/streamer_audience.tscn" id="1_gh0ne"]
 [ext_resource type="PackedScene" uid="uid://v81g3lbj56b5" path="res://src/stream_chat/stream_chat.tscn" id="2_5q4o7"]
 [ext_resource type="PackedScene" uid="uid://dejt07u4qtpqr" path="res://src/console/console.tscn" id="3_5q4o7"]
+[ext_resource type="PackedScene" uid="uid://df1qo4wfpmpe2" path="res://src/settings/settings.tscn" id="4_3cfgd"]
 
 [node name="Main" type="Node" unique_id=55762095]
 
@@ -13,3 +14,5 @@ position = Vector2i(0, 36)
 position = Vector2i(0, 36)
 
 [node name="Console" parent="." unique_id=171422183 instance=ExtResource("3_5q4o7")]
+
+[node name="Settings" parent="." unique_id=2071850983 instance=ExtResource("4_3cfgd")]
