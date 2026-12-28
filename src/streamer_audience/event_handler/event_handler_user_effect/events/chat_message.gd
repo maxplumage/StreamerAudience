@@ -2,7 +2,7 @@ extends EventHandlerUserEffect
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SETUP:
-		chat_frequency_adjustment = 1.0
+		chat_frequency_adjustment = Config.twitch_event_chat_message_freq
 	
 	if what == NOTIFICATION_PRE_EVENT_CHECKS:
 		if user_id in streamer_bot.bot_list:
@@ -14,7 +14,7 @@ func _notification(what: int) -> void:
 		
 		if viewer.is_silenced():
 			viewer.speak("silenced" if not viewer.is_jailed else "jailed")
-			chat_frequency_adjustment = 0.5
+			chat_frequency_adjustment = Config.twitch_event_chat_message_freq * 0.5
 			
 			return
 		
