@@ -5,13 +5,6 @@
 
 [resource]
 script = ExtResource("1_872wk")
-_categories = Dictionary[String, ExtResource("1_l4qb2")]({
-"test": Object(RefCounted,"script":ExtResource("1_l4qb2"),"sounds":Array[AudioStream]([]),"_last_stream":null)
-
-})
 _category_add-new_category_name = "test"
-_category_remove-category_to_remove = "test"
-sbc_test-add_type = 1
-sbc_test-add_dir = ""
-sbc_test-sounds = Array[AudioStream]([])
+_category_remove-category_to_remove = ""
 metadata/_custom_type_script = "uid://bwflbdvlrqoq0"
